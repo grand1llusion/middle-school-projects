@@ -1,0 +1,15 @@
+{
+  "_note": "Preset sign-in names for Meow Math. CamelCase, kid-safe, unique. Add more here and redeploy; never rename or remove a name that has been claimed.",
+  "names": [
+    "FluffyKitten","LoudDog","LuckyDuck","SillyGoose","SleepyPanda",
+    "BouncyBunny","SparklyOtter","CozyPenguin","ZippyHamster","HappyKoala",
+    "FuzzyHedgehog","BubblyFrog","JollyPuppy","WigglyPiglet","SnugglyBear",
+    "SneakyFox","BraveLion","GentleDeer","CuriousMonkey","SlowTurtle",
+    "TinyMouse","TallGiraffe","CheerfulChick","SplashyDolphin","MightyElephant",
+    "PlayfulSeal","PrettyPony","ShinyButterfly","BusyBee","QuietOwl",
+    "SunnySheep","FriendlyWhale","GigglyLlama","CuddlyKitty","RainbowParrot",
+    "SpeedyCheetah","PouncyTiger","StripyZebra","FlappyPelican","CrunchySquirrel",
+    "DizzyDragonfly","GrumpyBadger","HoppyKangaroo","SoftAlpaca","WobblyFlamingo",
+    "ChattyMagpie","SnoozyBeaver","PeppyPoodle","MuddyHippo","TwinklyFirefly"
+  ]
+}

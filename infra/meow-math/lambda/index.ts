@@ -1,6 +1,7 @@
 import type { APIGatewayProxyEventV2WithJWTAuthorizer, APIGatewayProxyResultV2 } from 'aws-lambda';
 import { health } from './handlers/health';
-import { createPlayer, listPlayers, deletePlayer } from './handlers/players';
+import { listPlayers } from './handlers/players';
+import { namesAvailable, namesClaimed, claim, login } from './handlers/auth';
 import { getProgress, putProgress } from './handlers/progress';
 import { createClub, joinClub, removeMember, listPlayerClubs, getLeaderboard } from './handlers/clubs';
 import { deleteAccount } from './handlers/account';
@@ -10,9 +11,11 @@ type Handler = (event: APIGatewayProxyEventV2WithJWTAuthorizer) => Promise<APIGa
 
 const routes: Record<string, Handler> = {
   'GET /v1/health':                                     health,
-  'POST /v1/players':                                   createPlayer,
+  'GET /v1/names/available':                            namesAvailable as Handler,
+  'GET /v1/names/claimed':                              namesClaimed as Handler,
+  'POST /v1/auth/claim':                                claim as Handler,
+  'POST /v1/auth/login':                                login as Handler,
   'GET /v1/players':                                    listPlayers,
-  'DELETE /v1/players/{playerId}':                      deletePlayer,
   'GET /v1/players/{playerId}/progress':                getProgress,
   'PUT /v1/players/{playerId}/progress':                putProgress,
   'GET /v1/players/{playerId}/clubs':                   listPlayerClubs,

@@ -9,6 +9,7 @@ import { NodejsFunction } from 'aws-cdk-lib/aws-lambda-nodejs';
 import * as logs from 'aws-cdk-lib/aws-logs';
 import * as budgets from 'aws-cdk-lib/aws-budgets';
 import * as iam from 'aws-cdk-lib/aws-iam';
+import * as secretsmanager from 'aws-cdk-lib/aws-secretsmanager';
 import { Construct } from 'constructs';
 import * as path from 'path';
 
@@ -35,9 +36,11 @@ export class MeowMathStack extends cdk.Stack {
     });
 
     // ── Cognito ────────────────────────────────────────────────────────────────
-    const userPool = new cognito.UserPool(this, 'Parents', {
+    // LEGACY parent-email pool. Kept (RETAIN) only so the migration script can read and then
+    // remove old accounts. Self sign-up is off. Not used by the API any more.
+    const legacyPool = new cognito.UserPool(this, 'Parents', {
       userPoolName: 'meow-math-parents',
-      selfSignUpEnabled: true,
+      selfSignUpEnabled: false,
       signInAliases: { email: true },
       autoVerify: { email: true },
       passwordPolicy: {
@@ -51,13 +54,35 @@ export class MeowMathStack extends cdk.Stack {
       removalPolicy: cdk.RemovalPolicy.RETAIN,
     });
 
+    // Kid pool: usernames are the animal names. No email, no self sign-up, no recovery.
+    // Only the Lambda creates users, with a password derived from name + PIN + a server secret.
+    const userPool = new cognito.UserPool(this, 'Kids', {
+      userPoolName: 'meow-math-kids',
+      selfSignUpEnabled: false,
+      signInAliases: { username: true },
+      signInCaseSensitive: false,
+      passwordPolicy: { minLength: 12, requireLowercase: true, requireUppercase: true, requireDigits: true, requireSymbols: true },
+      accountRecovery: cognito.AccountRecovery.NONE,
+      removalPolicy: cdk.RemovalPolicy.RETAIN,
+    });
+
     const userPoolClient = userPool.addClient('WebClient', {
-      userPoolClientName: 'meow-math-web',
-      authFlows: { userPassword: true },
+      userPoolClientName: 'meow-math-kids-web',
+      // Sign-in goes through the Lambda (ADMIN flow). Refresh tokens still work from the browser.
+      authFlows: { adminUserPassword: true, userPassword: false, userSrp: false },
       generateSecret: false,
+      preventUserExistenceErrors: true,
       idTokenValidity: cdk.Duration.hours(1),
       accessTokenValidity: cdk.Duration.hours(1),
       refreshTokenValidity: cdk.Duration.days(365),
+    });
+
+    // Secret that turns a 4-digit PIN into a strong password. RETAIN: if it is lost, nobody can sign in.
+    const pepper = new secretsmanager.Secret(this, 'PinPepper', {
+      secretName: 'meow-math/pin-pepper',
+      description: 'HMAC key that derives Cognito passwords from animal name + PIN. Never rotate or delete.',
+      generateSecretString: { passwordLength: 48, excludePunctuation: true },
+      removalPolicy: cdk.RemovalPolicy.RETAIN,
     });
 
     // ── Lambda ─────────────────────────────────────────────────────────────────
@@ -82,6 +107,7 @@ export class MeowMathStack extends cdk.Stack {
         TABLE_NAME: table.tableName,
         USER_POOL_ID: userPool.userPoolId,
         USER_POOL_CLIENT_ID: userPoolClient.userPoolClientId,
+        PEPPER_SECRET_ID: pepper.secretName,
         REGION: this.region,
       },
       logGroup,
@@ -89,9 +115,13 @@ export class MeowMathStack extends cdk.Stack {
 
     table.grantReadWriteData(fn);
     fn.addToRolePolicy(new iam.PolicyStatement({
-      actions: ['cognito-idp:AdminDeleteUser'],
+      actions: [
+        'cognito-idp:AdminCreateUser', 'cognito-idp:AdminSetUserPassword',
+        'cognito-idp:AdminInitiateAuth', 'cognito-idp:AdminDeleteUser',
+      ],
       resources: [userPool.userPoolArn],
     }));
+    pepper.grantRead(fn);
 
     // ── HTTP API ───────────────────────────────────────────────────────────────
     const integration = new HttpLambdaIntegration('Lambda', fn);
@@ -119,8 +149,11 @@ export class MeowMathStack extends cdk.Stack {
     const priv = { integration, authorizer: auth };     // requires Cognito JWT
 
     api.addRoutes({ path: '/v1/health',                                 methods: [apigw.HttpMethod.GET],             ...pub  });
-    api.addRoutes({ path: '/v1/players',                                methods: [apigw.HttpMethod.POST, apigw.HttpMethod.GET], ...priv });
-    api.addRoutes({ path: '/v1/players/{playerId}',                     methods: [apigw.HttpMethod.DELETE],          ...priv });
+    api.addRoutes({ path: '/v1/names/available',                        methods: [apigw.HttpMethod.GET],             ...pub  });
+    api.addRoutes({ path: '/v1/names/claimed',                          methods: [apigw.HttpMethod.GET],             ...pub  });
+    api.addRoutes({ path: '/v1/auth/claim',                             methods: [apigw.HttpMethod.POST],            ...pub  });
+    api.addRoutes({ path: '/v1/auth/login',                             methods: [apigw.HttpMethod.POST],            ...pub  });
+    api.addRoutes({ path: '/v1/players',                                methods: [apigw.HttpMethod.GET],             ...priv });
     api.addRoutes({ path: '/v1/players/{playerId}/progress',            methods: [apigw.HttpMethod.GET, apigw.HttpMethod.PUT], ...priv });
     api.addRoutes({ path: '/v1/players/{playerId}/clubs',               methods: [apigw.HttpMethod.GET],             ...priv });
     api.addRoutes({ path: '/v1/clubs',                                  methods: [apigw.HttpMethod.POST],            ...priv });
@@ -135,6 +168,15 @@ export class MeowMathStack extends cdk.Stack {
       cfnStage.defaultRouteSettings = {
         throttlingBurstLimit: 20,
         throttlingRateLimit: 10,
+      };
+      // A 4-digit PIN has 10,000 combinations, so the sign-in routes get a much tighter limit.
+      // (API Gateway throttles per route, across all callers; the per-name lockout is the main defense.)
+      const tight = { throttlingBurstLimit: 10, throttlingRateLimit: 5 };
+      cfnStage.routeSettings = {
+        'POST /v1/auth/login': tight,
+        'POST /v1/auth/claim': tight,
+        'GET /v1/names/available': tight,
+        'GET /v1/names/claimed': tight,
       };
     }
 
@@ -162,5 +204,8 @@ export class MeowMathStack extends cdk.Stack {
     new cdk.CfnOutput(this, 'UserPoolId', { value: userPool.userPoolId });
     new cdk.CfnOutput(this, 'ClientId',   { value: userPoolClient.userPoolClientId });
     new cdk.CfnOutput(this, 'Region',     { value: this.region });
+    new cdk.CfnOutput(this, 'TableName',  { value: table.tableName });
+    new cdk.CfnOutput(this, 'PepperSecretId', { value: pepper.secretName });
+    new cdk.CfnOutput(this, 'LegacyUserPoolId', { value: legacyPool.userPoolId });
   }
 }

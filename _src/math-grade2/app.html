@@ -215,6 +215,32 @@ nav button.on svg{stroke:var(--pink)}
 .keypad button{min-height:52px;border:0;border-radius:14px;background:var(--soft);font:700 22px var(--fd);color:var(--ink)}
 .keypad button:active{background:var(--pinkt)}
 .code-display{font:800 32px var(--fd);letter-spacing:.15em;text-align:center;padding:10px;border-radius:16px;background:var(--soft);min-height:54px;margin:10px 0}
+
+/* names + PIN sign-in */
+.names{display:grid;gap:10px;margin:12px 0}
+.nbtn{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:6px 14px;border:2px solid var(--line);border-radius:18px;background:var(--soft);color:var(--ink);font:700 22px var(--fd);text-align:left}
+.nbtn .em{font-size:34px;line-height:1;flex:none}
+.nbtn:active{background:var(--pinkt)}
+.namegrid{display:grid;grid-template-columns:1fr;gap:8px;margin:10px 0;max-height:54vh;overflow-y:auto}
+.namegrid .nbtn{font-size:19px;min-height:52px;padding:4px 12px;gap:10px}
+.namegrid .nbtn .em{font-size:26px}
+.pin-dots{display:flex;justify-content:center;gap:16px;margin:14px 0 6px}
+.pin-dots span{width:24px;height:24px;border-radius:50%;border:3px solid var(--line);background:var(--soft)}
+.pin-dots span.on{background:var(--pink);border-color:var(--pink)}
+.pin-dots.shake{animation:shake .4s}
+.bigem{font-size:54px;line-height:1.1}
+.sheet h2{margin:4px 0 6px}
+.sheet{max-height:calc(100vh - 40px);overflow-y:auto}
+.msg-no{color:var(--no);font-weight:800;min-height:24px;margin:4px 0}
+.writedown{border:3px dashed var(--pink);border-radius:20px;padding:12px 8px;margin:10px 0;background:var(--pinkt)}
+.wd-name{font:800 26px var(--fd)} .wd-pin{font:800 58px/1.1 var(--fd);letter-spacing:.22em;padding-left:.22em}
+.wd-big{font:800 21px/1.25 var(--fd);margin:6px 0}
+.linkbtn{background:none;border:0;color:var(--mut);font:700 15px var(--fb);text-decoration:underline;padding:10px;min-height:44px}
+.sync-chip{font:700 11px var(--fb);letter-spacing:0;text-transform:none;margin-left:6px;opacity:.9}
+.lb-stamp{text-align:center;font:700 13px var(--fb);color:var(--mut);margin-top:8px}
+.lb-stamp.off{color:var(--no)}
+.medal{font-size:22px;line-height:1}
+.invite-big{font:800 34px var(--fd);letter-spacing:.25em;text-align:center;padding:10px 0 10px .25em;border-radius:16px;background:var(--soft);margin-top:8px}
 .sync-dot{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block;margin-left:4px;vertical-align:middle}
 .sync-dot.pending{background:var(--gold);animation:pulse 1s ease-in-out infinite alternate}
 @keyframes pulse{to{opacity:.4}}
@@ -302,7 +328,7 @@ nav button{font-size:10px}
 
 <div class="app">
   <header class="top">
-    <div class="grow"><div class="kick">Grade 2 · Math</div><h1>Meow <b>Math</b></h1></div>
+    <div class="grow"><div class="kick">Grade 2 · Math<span id="syncDot" class="sync-chip" hidden></span></div><h1>Meow <b>Math</b></h1></div>
     <div class="stars" id="starBox" aria-label="Stars"><i>⭐</i><span id="starN">0</span></div>
     <div class="stars" id="fishBox" aria-label="Fish"><i>🐟</i><span id="fishN">0</span></div>
     <button class="pet" id="petSlot" aria-label="My kittens"></button>
@@ -318,7 +344,7 @@ nav button{font-size:10px}
 'use strict';
 /* ---------- cloud config (inlined by build.sh) ---------- */
 const __CFG__ = __CONFIG_PLACEHOLDER__;
-const CLOUD_ACTIVE = !!((__CFG__.apiUrl||'') && (__CFG__.userPoolId||'') && (__CFG__.clientId||''));
+const CLOUD_ACTIVE = !!(__CFG__.apiUrl||'');
 const CLOUD_API = __CFG__.apiUrl || null;
 const CLOUD_REGION = __CFG__.region || null;
 const CLOUD_POOL = __CFG__.userPoolId || null;
@@ -344,22 +370,41 @@ const loadState = k => {
 
 const save = () => { try { localStorage.setItem(activeKey, JSON.stringify(S)); } catch (e) {} syncSoon(); };
 
-/* ---------- CLOUD: auth + sync (inert when CLOUD_ACTIVE is false) ---------- */
-const SYNC_KEY = 'meow-sync-v1';
-let syncMeta = (() => { try { return JSON.parse(localStorage.getItem(SYNC_KEY) || 'null') || {}; } catch (e) { return {}; } })();
-const saveSyncMeta = () => { try { localStorage.setItem(SYNC_KEY, JSON.stringify(syncMeta)); } catch (e) {} };
+/* ---------- CLOUD: animal-name + PIN sign-in and offline-first sync (inert when CLOUD_ACTIVE is false) ---------- */
+const SYNC_KEY = 'meow-sync-v1', LAST_NAME_KEY = 'meow-last-name-v1', LB_KEY = 'meow-lb-cache-v1', CLUBS_KEY = 'meow-clubs-cache-v1';
+const lsGet = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+let syncMeta = lsGet(SYNC_KEY, {}); if (!syncMeta || typeof syncMeta !== 'object') syncMeta = {};
+const saveSyncMeta = () => lsSet(SYNC_KEY, syncMeta);
+/* An account made with the old parent-email sign-in has no kid flag. Treat it as signed out, but keep playing on its own local save. */
+if (syncMeta.playerId && !syncMeta.kid) { syncMeta = { playerId: syncMeta.playerId }; saveSyncMeta(); }
 
 const cognitoUrl = () => `https://cognito-idp.${CLOUD_REGION}.amazonaws.com/`;
 async function cognitoCall(target, body) {
-  const r = await fetch(cognitoUrl(), {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-amz-json-1.1', 'X-Amz-Target': `AWSCognitoIdentityProviderService.${target}` },
-    body: JSON.stringify(body),
-  });
-  const data = await r.json();
+  let r;
+  try {
+    r = await fetch(cognitoUrl(), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-amz-json-1.1', 'X-Amz-Target': `AWSCognitoIdentityProviderService.${target}` },
+      body: JSON.stringify(body),
+    });
+  } catch (e) { throw Object.assign(new Error('offline'), { offline: true }); }
+  const data = await r.json().catch(() => ({}));
   if (!r.ok) throw Object.assign(new Error(data.message || target), { code: data.__type || 'Error' });
   return data;
 }
+/* JSON call to our API. Network failures become {offline:true}; other failures carry status and data. */
+async function apiJson(path, opts) {
+  let r;
+  try { r = await fetch(CLOUD_API + path, opts); } catch (e) { throw Object.assign(new Error('offline'), { offline: true }); }
+  const d = await r.json().catch(() => null);
+  if (!r.ok) throw Object.assign(new Error((d && d.error) || 'error'), { status: r.status, data: d });
+  return d;
+}
+const authed = async (path, opts = {}) => {
+  const tok = await CLOUD.getToken(); if (!tok) throw Object.assign(new Error('not_signed_in'), { status: 401 });
+  return apiJson(path, { ...opts, headers: { ...(opts.headers || {}), Authorization: `Bearer ${tok}`, ...(opts.body ? { 'Content-Type': 'application/json' } : {}) } });
+};
 
 function clientMerge(remote) {
   /* mirrors the server merge.ts logic */
@@ -380,178 +425,154 @@ function clientMerge(remote) {
   return { ...L, stars, solved, area, catAreas, cats, got, streak, day, food, treats, water };
 }
 
-let syncTimer = null, syncDirty = false;
+/* ----- offline-first sync: the phone is the source of truth, the cloud catches up when it can ----- */
+let syncedSig = '', syncTimer = null, retryTimer = null, syncDirty = false, saveSeq = 0, retryN = 0, syncing = false, quiet = false;
+const RETRY_S = [5, 15, 60, 300];
+/* grant() saves; when the cloud itself caused that save, it must not schedule yet another sync (that would loop forever) */
+function grantQuietly() {
+  const before = S.cats.length + S.got;
+  quiet = true; try { grant(); } finally { quiet = false; }
+  if (S.cats.length + S.got !== before) syncSoon();   // a real new kitten or reward still gets saved to the cloud
+}
+const docSig = () => { const { stars, solved, area, catAreas, cats, got, food, treats, water, streak, day } = S; return JSON.stringify([stars, solved, area, catAreas, cats, got, food, treats, water, streak, day]); };
 function syncSoon() {
-  if (!CLOUD_ACTIVE || !syncMeta.playerId) return;
-  syncDirty = true; clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, 3000);
+  if (quiet || !CLOUD_ACTIVE || !syncMeta.playerId || docSig() === syncedSig) return;   // opening a tab is not progress
+  saveSeq++; syncDirty = true; paintSyncDot();
+  clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, 3000);
+}
+function syncFailed() {
+  clearTimeout(retryTimer);
+  if (syncDirty) retryTimer = setTimeout(() => syncNow(), RETRY_S[Math.min(retryN, RETRY_S.length - 1)] * 1000);
+  retryN++; paintSyncDot();
 }
 async function syncNow() {
-  if (!CLOUD_ACTIVE || !syncMeta.playerId) return;
-  const tok = await CLOUD.getToken(); if (!tok) return;
-  const { stars, solved, area, catAreas, cats, got, food, treats, water, streak, day } = S;
-  const doc = { stars, solved, area, catAreas, cats, got, food, treats, water, streak, day };
+  if (!CLOUD_ACTIVE || !syncMeta.playerId || !syncMeta.refreshToken || syncing) return;
+  syncing = true; clearTimeout(retryTimer);
+  const mark = saveSeq;
   try {
-    const r = await fetch(`${CLOUD_API}/v1/players/${syncMeta.playerId}/progress`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tok}` },
-      body: JSON.stringify({ doc, baseRev: syncMeta.rev || 0 }),
-    });
-    if (r.ok) {
-      const data = await r.json();
-      syncMeta.rev = data.rev; saveSyncMeta();
-      const merged = clientMerge(data.doc);
-      Object.assign(S, merged); S._updatedAt = data.doc._updatedAt || new Date().toISOString();
-      grant(); try { localStorage.setItem(activeKey, JSON.stringify(S)); } catch (e) {}
-      syncDirty = false; paintStars(); paintPet(); paintSyncDot();
-    } else if (r.status === 401) { await CLOUD.refresh(); }
-  } catch (e) { /* offline — will retry on next save */ }
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const tok = await CLOUD.getToken(); if (!tok) { syncFailed(); return; }
+      const { stars, solved, area, catAreas, cats, got, food, treats, water, streak, day } = S;
+      const doc = { stars, solved, area, catAreas, cats, got, food, treats, water, streak, day };
+      let r;
+      try {
+        r = await fetch(`${CLOUD_API}/v1/players/${syncMeta.playerId}/progress`, {
+          method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tok}` },
+          body: JSON.stringify({ doc, baseRev: syncMeta.rev || 0 }),
+        });
+      } catch (e) { syncFailed(); return; }          // offline: keep playing, try again later
+      if (r.ok) {
+        const data = await r.json();
+        syncMeta.rev = data.rev; saveSyncMeta();
+        const merged = clientMerge(data.doc);
+        Object.assign(S, merged); S._updatedAt = data.doc._updatedAt || new Date().toISOString();
+        const clean = saveSeq === mark;                // a save made during the request keeps it dirty
+        grantQuietly(); lsSet(activeKey, S);
+        if (clean && saveSeq === mark) { syncDirty = false; syncedSig = docSig(); }
+        retryN = 0; paintStars(); paintPet(); paintSyncDot();
+        return;
+      }
+      if (r.status === 401 && attempt === 0) { syncMeta.idToken = null; syncMeta.idTokenExp = 0; continue; }  // refresh and try once more
+      if (r.status === 401) CLOUD.expire();
+      syncFailed(); return;
+    }
+  } finally { syncing = false; }
 }
 function paintSyncDot() {
   const d = document.getElementById('syncDot'); if (!d) return;
-  d.className = 'sync-dot' + (syncDirty ? ' pending' : '');
+  if (!CLOUD_ACTIVE || !syncMeta.playerId) { d.hidden = true; return; }
+  const off = typeof navigator !== 'undefined' && navigator.onLine === false;
+  d.hidden = false;
+  d.dataset.s = !syncMeta.refreshToken ? 'signedout' : syncDirty ? (off ? 'offline' : 'waiting') : 'saved';
+  d.textContent = !syncMeta.refreshToken ? '🔑 sign in to save' : syncDirty ? (off ? '📴 offline' : '⏳ waiting') : '✓ saved';
 }
+window.addEventListener('online', () => { retryN = 0; paintSyncDot(); if (syncMeta.refreshToken) syncNow(); if (S.tab === 'club') go('club'); });
+window.addEventListener('offline', () => paintSyncDot());
 
 const CLOUD = {
-  get idToken()      { return syncMeta.idToken || null; },
-  get refreshTok()   { return syncMeta.refreshToken || null; },
-  get playerId()     { return syncMeta.playerId || null; },
-  get signedIn()     { return !!(syncMeta.idToken && syncMeta.playerId); },
+  get playerId()   { return syncMeta.playerId || null; },
+  get name()       { return syncMeta.name || null; },
+  get signedIn()   { return !!(syncMeta.refreshToken && syncMeta.playerId); },
 
   async getToken() {
-    if (!syncMeta.idToken) return null;
-    // ID tokens last 1 hour; refresh if within 2 min of expiry
-    if (syncMeta.idTokenExp && Date.now() / 1000 > syncMeta.idTokenExp - 120) {
-      return await this.refresh();
-    }
-    return syncMeta.idToken;
+    if (!syncMeta.refreshToken) return null;
+    if (syncMeta.idToken && Date.now() / 1000 < (syncMeta.idTokenExp || 0) - 120) return syncMeta.idToken;
+    return await this.refresh();
   },
 
+  /* Only a real "no" from Cognito ends the session. Being offline never signs anyone out. */
   async refresh() {
     if (!syncMeta.refreshToken) return null;
     try {
       const d = await cognitoCall('InitiateAuth', {
-        AuthFlow: 'REFRESH_TOKEN_AUTH', ClientId: CLOUD_CLIENT,
+        AuthFlow: 'REFRESH_TOKEN_AUTH', ClientId: syncMeta.clientId || CLOUD_CLIENT,
         AuthParameters: { REFRESH_TOKEN: syncMeta.refreshToken },
       });
       const ar = d.AuthenticationResult;
-      syncMeta.idToken = ar.IdToken; syncMeta.idTokenExp = ar.ExpiresIn ? Date.now() / 1000 + ar.ExpiresIn : 0;
+      syncMeta.idToken = ar.IdToken; syncMeta.idTokenExp = Date.now() / 1000 + (ar.ExpiresIn || 3600);
       saveSyncMeta(); return syncMeta.idToken;
-    } catch (e) { syncMeta.idToken = null; saveSyncMeta(); return null; }
-  },
-
-  async signIn(email, password) {
-    const d = await cognitoCall('InitiateAuth', {
-      AuthFlow: 'USER_PASSWORD_AUTH', ClientId: CLOUD_CLIENT,
-      AuthParameters: { USERNAME: email, PASSWORD: password },
-    });
-    const ar = d.AuthenticationResult;
-    syncMeta.idToken = ar.IdToken; syncMeta.refreshToken = ar.RefreshToken;
-    syncMeta.idTokenExp = ar.ExpiresIn ? Date.now() / 1000 + ar.ExpiresIn : 0;
-    saveSyncMeta();
-    return ar;
-  },
-
-  async signUp(email, password) {
-    return cognitoCall('SignUp', { ClientId: CLOUD_CLIENT, Username: email, Password: password });
-  },
-
-  async confirmSignUp(email, code) {
-    return cognitoCall('ConfirmSignUp', { ClientId: CLOUD_CLIENT, Username: email, ConfirmationCode: code });
-  },
-
-  async forgotPassword(email) {
-    return cognitoCall('ForgotPassword', { ClientId: CLOUD_CLIENT, Username: email });
-  },
-
-  async confirmForgotPassword(email, code, password) {
-    return cognitoCall('ConfirmForgotPassword', { ClientId: CLOUD_CLIENT, Username: email, ConfirmationCode: code, Password: password });
-  },
-
-  async listPlayers() {
-    const tok = await this.getToken(); if (!tok) return [];
-    const r = await fetch(`${CLOUD_API}/v1/players`, { headers: { Authorization: `Bearer ${tok}` } });
-    if (!r.ok) return []; const d = await r.json(); return d.players || [];
-  },
-
-  async createPlayer() {
-    const tok = await this.getToken(); if (!tok) throw new Error('not_signed_in');
-    const r = await fetch(`${CLOUD_API}/v1/players`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tok}` }, body: '{}',
-    });
-    if (!r.ok) { const d = await r.json(); throw new Error(d.error || 'create_player_failed'); }
-    return r.json();
-  },
-
-  async linkPlayer(pid) {
-    // Set the active player and upload current local progress
-    const oldKey = activeKey;
-    activeKey = pid === '__local__' ? KEY : `${KEY}:${pid}`;
-    syncMeta.playerId = pid === '__local__' ? null : pid; saveSyncMeta();
-    if (pid !== '__local__') {
-      // Upload existing local save (merge will keep the best)
-      await syncNow();
-    } else {
-      // Load from local key
-      const saved = loadState(activeKey); if (saved) Object.assign(S, saved);
-      grant(); paintStars(); paintPet();
+    } catch (e) {
+      if (!e.offline && e.code && /NotAuthorized|ResourceNotFound|InvalidParameter/.test(e.code)) this.expire();
+      return null;
     }
+  },
+
+  /* The saved sign-in no longer works (expired, or from before names). Keep playing on this phone; ask to sign in again. */
+  expire() {
+    syncMeta = { playerId: syncMeta.playerId, name: syncMeta.name, kid: true }; saveSyncMeta(); paintSyncDot();
+  },
+
+  namesAvailable(exclude) {
+    return apiJson('/v1/names/available?' + new URLSearchParams({ count: '5', exclude: (exclude || []).slice(-15).join(',') }));
+  },
+  async namesClaimed() { return (await apiJson('/v1/names/claimed')).names || []; },
+
+  async _enter(path, name, pin) {
+    const d = await apiJson(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, pin }) });
+    const keepRev = syncMeta.playerId === d.playerId ? syncMeta.rev : 0;
+    syncMeta = { idToken: d.idToken, refreshToken: d.refreshToken, idTokenExp: Date.now() / 1000 + (d.expiresIn || 3600),
+      playerId: d.playerId, name: d.displayName, clientId: d.clientId || null, kid: true, rev: keepRev || 0 };
+    saveSyncMeta(); lsSet(LAST_NAME_KEY, d.displayName);
+    await this.activate(d.playerId);
+    return d;
+  },
+  claim(name, pin) { return this._enter('/v1/auth/claim', name, pin); },
+  login(name, pin) { return this._enter('/v1/auth/login', name, pin); },
+
+  /* Switch to this player's own save. Progress made on this phone before signing in joins the account;
+     progress that belongs to a different signed-in kid never does. */
+  async activate(pid) {
+    const key = `${KEY}:${pid}`, saved = loadState(key);
+    const anon = activeKey === KEY;
+    const mine = (anon || activeKey === key) ? S : null;
+    activeKey = key;
+    S = Object.assign(fresh(), saved || mine || {});
+    if (saved && mine) Object.assign(S, clientMerge(Object.assign(fresh(), mine)));
+    lsSet(activeKey, S);
+    syncDirty = true; saveSeq++;
+    await syncNow();
+    if (!syncDirty && anon && !saved) lsSet(KEY, fresh());   // handed over to the account: the next kid on this phone starts clean
+    grantQuietly(); paintStars(); paintPet(); paintSyncDot();
   },
 
   signOut() {
     syncMeta = {}; saveSyncMeta();
     activeKey = KEY;
-    const saved = loadState(KEY); if (saved) { Object.assign(S, fresh()); Object.assign(S, saved); }
-    grant(); paintStars(); paintPet(); go('club');
+    Object.assign(S, fresh()); const saved = loadState(KEY); if (saved) Object.assign(S, saved);
+    grant(); paintStars(); paintPet(); paintSyncDot(); go('club');
   },
 
   async deleteAccount() {
-    const tok = await this.getToken(); if (!tok) throw new Error('not_signed_in');
-    const r = await fetch(`${CLOUD_API}/v1/account`, { method: 'DELETE', headers: { Authorization: `Bearer ${tok}` } });
-    if (!r.ok) { const d = await r.json(); throw new Error(d.error || 'delete_failed'); }
+    await authed('/v1/account', { method: 'DELETE' });
+    try { localStorage.removeItem(activeKey); localStorage.removeItem(LAST_NAME_KEY); localStorage.removeItem(LB_KEY); localStorage.removeItem(CLUBS_KEY); } catch (e) {}
     this.signOut();
   },
 
-  async listClubs(pid) {
-    const tok = await this.getToken(); if (!tok) return [];
-    const r = await fetch(`${CLOUD_API}/v1/players/${pid}/clubs`, { headers: { Authorization: `Bearer ${tok}` } });
-    if (!r.ok) return []; const d = await r.json(); return d.clubs || [];
-  },
-
-  async createClub(name) {
-    const tok = await this.getToken(); if (!tok) throw new Error('not_signed_in');
-    const r = await fetch(`${CLOUD_API}/v1/clubs`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tok}` },
-      body: JSON.stringify({ name }),
-    });
-    if (!r.ok) { const d = await r.json(); throw new Error(d.error || 'create_failed'); }
-    return r.json();
-  },
-
-  async joinClub(code, pid) {
-    const tok = await this.getToken(); if (!tok) throw new Error('not_signed_in');
-    const r = await fetch(`${CLOUD_API}/v1/clubs/join`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tok}` },
-      body: JSON.stringify({ inviteCode: code.toUpperCase(), playerId: pid }),
-    });
-    if (!r.ok) { const d = await r.json(); throw new Error(d.error || 'join_failed'); }
-    return r.json();
-  },
-
-  async leaveClub(clubId, pid) {
-    const tok = await this.getToken(); if (!tok) throw new Error('not_signed_in');
-    const r = await fetch(`${CLOUD_API}/v1/clubs/${clubId}/members/${pid}`, {
-      method: 'DELETE', headers: { Authorization: `Bearer ${tok}` },
-    });
-    if (!r.ok) { const d = await r.json(); throw new Error(d.error || 'leave_failed'); }
-  },
-
-  async leaderboard(clubId, pid, period) {
-    const tok = await this.getToken(); if (!tok) return null;
-    const r = await fetch(`${CLOUD_API}/v1/clubs/${clubId}/leaderboard?playerId=${pid}&period=${period}`, {
-      headers: { Authorization: `Bearer ${tok}` },
-    });
-    if (!r.ok) return null; return r.json();
-  },
+  async listClubs(pid) { return (await authed(`/v1/players/${pid}/clubs`)).clubs || []; },
+  createClub(name) { return authed('/v1/clubs', { method: 'POST', body: JSON.stringify({ name }) }); },
+  joinClub(code, pid) { return authed('/v1/clubs/join', { method: 'POST', body: JSON.stringify({ inviteCode: code.toUpperCase(), playerId: pid }) }); },
+  async leaveClub(clubId, pid) { await authed(`/v1/clubs/${clubId}/members/${pid}`, { method: 'DELETE' }); },
+  leaderboard(clubId, pid, period) { return authed(`/v1/clubs/${clubId}/leaderboard?playerId=${pid}&period=${period}`); },
 };
 
 /* ---------- parent gate: "What is 7 × 8?" ---------- */
@@ -1843,56 +1864,108 @@ function codeInput(onSubmit) {
   }}, 'Join ›');
   return h('div', {}, inp, submit);
 }
+const ANIMAL_EMOJI = {Kitten:'🐱',Dog:'🐶',Duck:'🦆',Goose:'🪿',Panda:'🐼',Bunny:'🐰',Otter:'🦦',Penguin:'🐧',Hamster:'🐹',Koala:'🐨',Hedgehog:'🦔',Frog:'🐸',Puppy:'🐶',Piglet:'🐷',Bear:'🐻',Fox:'🦊',Lion:'🦁',Deer:'🦌',Monkey:'🐵',Turtle:'🐢',Mouse:'🐭',Giraffe:'🦒',Chick:'🐥',Dolphin:'🐬',Elephant:'🐘',Seal:'🦭',Pony:'🐴',Butterfly:'🦋',Bee:'🐝',Owl:'🦉',Sheep:'🐑',Whale:'🐳',Llama:'🦙',Kitty:'🐱',Parrot:'🦜',Cheetah:'🐆',Tiger:'🐯',Zebra:'🦓',Pelican:'🐦',Squirrel:'🐿️',Dragonfly:'🐞',Badger:'🦡',Kangaroo:'🦘',Alpaca:'🦙',Flamingo:'🦩',Magpie:'🐦',Beaver:'🦫',Poodle:'🐩',Hippo:'🦛',Firefly:'✨'};
+const emojiOf = n => ANIMAL_EMOJI[(String(n || '').match(/[A-Z][a-z]+/g) || []).pop()] || '🐾';
+const timeAgo = t => { const m = Math.max(0, Math.round((Date.now() - t) / 60000)); return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`; };
+const MEDALS = ['🥇', '🥈', '🥉'];
+
 function lbRow(r, isSelf) {
-  const rank = r.rank <= 10 ? `${r.rank}.` : (r.rank ? `${r.rank}.` : '…');
+  const rank = h('span', {class:'rnk'}, (r.rank <= 3 && r.stars > 0) ? h('span', {class:'medal'}, MEDALS[r.rank - 1]) : `${r.rank || '…'}.`);
   const avatar = h('span', {style:'width:34px;height:34px;display:inline-block;flex:none', html:catSVG({coat:r.coat||0, wear:r.wear||[]})});
   const badges = h('span', {class:'bd'}, r.streak ? `🔥${r.streak} ` : '', r.kittens ? `🐱${r.kittens}` : '');
   return h('div', {class:'lb-row' + (isSelf ? ' me' : '')},
-    h('span', {class:'rnk'}, rank),
-    avatar,
-    h('div', {class:'nm'}, r.displayName || '…', h('br'), badges),
+    rank, avatar,
+    h('div', {class:'nm'}, `${emojiOf(r.displayName)} ${r.displayName || '…'}`, h('br'), badges),
     h('span', {class:'sc'}, `⭐${r.stars}`));
 }
 
-async function loadLeaderboard(v, clubId, period) {
-  const pid = syncMeta.playerId; if (!pid) return;
-  v.replaceChildren(h('div', {class:'hint', style:'text-align:center;padding:20px'}, '⏳ Loading…'));
-  const data = await CLOUD.leaderboard(clubId, pid, period);
-  if (!data) { v.replaceChildren(h('div', {class:'hint', style:'text-align:center;padding:20px'}, 'Could not load. Check connection.')); return; }
-  const rows = data.rows || [], ownRow = data.ownRow;
+/* offline: show the last board we saw, with this kid's own row brought up to date from the stars on this phone */
+function adjustOwn(entry, period) {
+  const data = JSON.parse(JSON.stringify(entry.data)), pid = syncMeta.playerId;
+  const mine = (data.rows || []).find(r => r.playerId === pid) || data.ownRow;
+  if (!mine) return data;
+  const gain = Math.max(0, S.stars - (entry.localStars || 0));
+  mine.stars = period === 'all' ? Math.max(mine.stars || 0, S.stars) : (mine.stars || 0) + gain;
+  if (data.ownRow && data.ownRow !== mine) data.ownRow.stars = mine.stars;
+  if ((data.rows || []).includes(mine)) {
+    data.rows.sort((a, b) => b.stars - a.stars || a.rank - b.rank).forEach((r, i) => { r.rank = i + 1; });
+    if (data.ownRow) data.ownRow.rank = mine.rank;
+  }
+  return data;
+}
+
+function renderBoard(v, data, club, info) {
+  const pid = syncMeta.playerId, rows = data.rows || [], own = data.ownRow;
   const lb = h('div', {class:'lb'});
   if (!rows.length) lb.append(h('div', {class:'hint', style:'padding:16px;text-align:center'}, '🌟 No scores yet this week!'));
   rows.forEach(r => lb.append(lbRow(r, r.playerId === pid)));
-  if (ownRow && ownRow.rank > 10) {
-    lb.append(h('div', {class:'lb-pin'}, lbRow(ownRow, true), h('div', {class:'hint', style:'text-align:center;margin-top:4px'}, 'Keep going! 💪')));
+  if (own && !rows.some(r => r.playerId === pid)) {
+    lb.append(h('div', {class:'lb-pin'}, lbRow(own, true), h('div', {class:'hint', style:'text-align:center;margin-top:4px'}, `You are #${own.rank}. Keep going! 💪`)));
   }
-  v.replaceChildren(lb);
+  const kids = [lb];
+  if ((data.total || rows.length) <= 1) {
+    kids.push(h('div', {class:'hint', style:'text-align:center;margin-top:10px'}, '🐾 Invite a friend with your club code!'));
+    if (club.inviteCode) kids.push(h('div', {class:'invite-big'}, club.inviteCode));
+  }
+  kids.push(h('div', {class:'lb-stamp' + (info.offline ? ' off' : '')}, info.offline ? `📴 Offline. Scores from ${timeAgo(info.t)}.` : `Updated ${timeAgo(info.t)}`));
+  v.replaceChildren(...kids);
 }
 
+async function loadLeaderboard(v, club, period) {
+  const pid = syncMeta.playerId; if (!pid) return;
+  const ck = `${club.clubId}|${period}`, cached = (lsGet(LB_KEY, {}))[ck];
+  if (cached) renderBoard(v, adjustOwn(cached, period), club, {offline: navigator.onLine === false, t: cached.t});
+  else v.replaceChildren(h('div', {class:'hint', style:'text-align:center;padding:20px'}, '⏳ Loading…'));
+  try {
+    const data = await CLOUD.leaderboard(club.clubId, pid, period);
+    const all = lsGet(LB_KEY, {}); all[ck] = {t: Date.now(), data, localStars: S.stars}; lsSet(LB_KEY, all);
+    renderBoard(v, data, club, {t: Date.now()});
+  } catch (e) {
+    if (cached) renderBoard(v, adjustOwn(cached, period), club, {offline: true, t: cached.t});
+    else v.replaceChildren(h('div', {class:'hint', style:'text-align:center;padding:20px'}, "📴 Can't reach the Club right now.", h('div', {style:'height:8px'}), h('button', {class:'btn ghost', onclick: () => loadLeaderboard(v, club, period)}, '🔄 Try again')));
+  }
+}
+
+let clubGen = 0;
 async function clubView(v) {
   if (!CLOUD_ACTIVE) {
     v.append(h('div', {class:'card'}, h('h2', {}, '🐾 Club'), h('div', {class:'hint'}, 'Cloud features coming soon!')));
     return;
   }
+  const gen = ++clubGen;
   if (!CLOUD.signedIn) {
-    v.append(h('div', {class:'card', style:'text-align:center'}, h('div', {style:'font-size:52px;margin-bottom:6px'}, '🐾'), h('h2', {}, 'Play with friends!'), h('div', {class:'hint'}, 'Ask a grown-up to sign in so your kittens can play with friends.'), h('div', {class:'hint', style:'margin-top:8px;font-size:13px'}, '🔒 Only a made-up name and your kitten show to friends. Ask a grown-up to sign in. Contact: bradley.papke@gmail.com'), h('div', {style:'height:12px'}), h('button', {class:'btn', onclick: () => parentGate(() => showSignIn())}, 'Sign in')));
+    const last = lsGet(LAST_NAME_KEY, null) || syncMeta.name || null;
+    v.append(h('div', {class:'card', style:'text-align:center'},
+      h('div', {class:'bigem'}, '🐾'), h('h2', {}, 'Play with friends!'),
+      h('div', {class:'hint'}, 'Pick an animal name and a secret number.'),
+      h('div', {style:'height:12px'}),
+      last ? h('button', {class:'btn ok', onclick: () => showPinLogin(last)}, `${emojiOf(last)} ${last}`) : null,
+      last ? h('button', {class:'linkbtn', onclick: () => showNameGrid()}, "That's not me") : null,
+      last ? null : h('button', {class:'btn ok', onclick: () => showNewKid()}, "🌟 I'm new"),
+      last ? null : h('div', {style:'height:8px'}),
+      last ? null : h('button', {class:'btn', onclick: () => showNameGrid()}, '🐾 I have a name'),
+      last ? h('div', {style:'height:4px'}) : null,
+      last ? h('button', {class:'btn', onclick: () => showNewKid()}, "🌟 I'm new") : null,
+      h('div', {class:'hint', style:'margin-top:12px;font-size:13px'}, '🔒 Only your animal name and your kitten show to friends. No email, no real names.')));
     return;
   }
 
-  // Signed in: pick a player or use current
   const pid = syncMeta.playerId;
-
-  // Fetch clubs
   v.append(h('div', {class:'hint', style:'text-align:center;padding:16px'}, '⏳ Loading…'));
-  let clubs;
-  try { clubs = await CLOUD.listClubs(pid); } catch (e) { clubs = []; }
+  let clubs, offline = false;
+  try { clubs = await CLOUD.listClubs(pid); lsSet(CLUBS_KEY, {pid, clubs}); }
+  catch (e) {
+    const c = lsGet(CLUBS_KEY, null); offline = true;
+    if (c && c.pid === pid) clubs = c.clubs;
+    else { v.replaceChildren(h('div', {class:'card', style:'text-align:center'}, h('div', {class:'bigem'}, '📴'), h('h2', {}, 'No internet'), h('div', {class:'hint'}, 'The Club needs the internet the first time. Your stars are safe on this phone!'), h('div', {style:'height:10px'}), h('button', {class:'btn ghost', onclick: () => go('club')}, '🔄 Try again')), signOutCard()); return; }
+  }
+  if (gen !== clubGen || S.tab !== 'club') return;
   v.replaceChildren();
 
   if (!clubs.length) {
-    // No clubs yet
     const codeI = codeInput(async (code) => {
       try { await CLOUD.joinClub(code, pid); go('club'); toast('🎉 Joined!'); }
-      catch (e) { toast(e.message === 'invalid_code' ? '❌ Code not found' : '❌ ' + (e.message || 'Error')); }
+      catch (e) { toast(e.message === 'invalid_code' ? '❌ Code not found' : e.offline ? '📴 Need the internet' : '❌ ' + (e.message || 'Error')); }
     });
     v.append(
       h('div', {class:'card'}, h('h2', {}, '🏠 Join a club'), h('div', {class:'hint'}, 'Ask a friend for their 6-letter code.'), codeI),
@@ -1901,156 +1974,122 @@ async function clubView(v) {
     return;
   }
 
-  // Show first club's leaderboard (most apps show just one)
   const club = clubs[0];
   const lbArea = h('div');
   let curPeriod = 'week';
-  loadLeaderboard(lbArea, club.clubId, curPeriod);
-
-  const refresh = async () => { loadLeaderboard(lbArea, club.clubId, curPeriod); };
-  const toggle = h('div', {class:'toggle-row'},
-    h('button', {class:'on', onclick: function() { curPeriod='week'; this.className='on'; this.nextSibling.className=''; loadLeaderboard(lbArea, club.clubId, 'week'); }}, 'This week'),
-    h('button', {onclick: function() { curPeriod='all'; this.className='on'; this.previousSibling.className=''; loadLeaderboard(lbArea, club.clubId, 'all'); }}, 'All time'));
+  const refresh = () => loadLeaderboard(lbArea, club, curPeriod);
+  refresh();
+  const timer = setInterval(() => { if (!document.hidden && navigator.onLine !== false) refresh(); }, 60000);
+  cleanup = () => clearInterval(timer);
+  const weekBtn = h('button', {class:'on', onclick: () => { curPeriod = 'week'; weekBtn.className = 'on'; allBtn.className = ''; refresh(); }}, 'This week');
+  const allBtn = h('button', {onclick: () => { curPeriod = 'all'; allBtn.className = 'on'; weekBtn.className = ''; refresh(); }}, 'All time');
 
   v.append(
     h('div', {class:'card'},
-      h('div', {style:'display:flex;align-items:center;justify-content:space-between;margin-bottom:8px'},
-        h('h2', {style:'margin:0'}, `🐾 ${club.name}`),
-        h('button', {class:'btn ghost', onclick: refresh}, '↻')),
-      toggle,
+      h('div', {style:'display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:8px'},
+        h('h2', {style:'margin:0;min-width:0'}, `🐾 ${club.name}`),
+        h('button', {class:'btn ghost', 'aria-label':'Refresh', onclick: refresh}, '🔄')),
+      h('div', {class:'toggle-row'}, weekBtn, allBtn),
       lbArea,
       club.inviteCode ? h('div', {style:'margin-top:12px'}, h('div', {class:'hint'}, 'Invite code (share with friends):'), h('div', {class:'code-display', style:'font-size:28px;letter-spacing:.25em'}, club.inviteCode)) : null),
-    clubs.length > 1 ? h('div', {class:'hint', style:'text-align:center'}, `${clubs.length} clubs — tap to switch`) : null,
+    clubs.length > 1 ? h('div', {class:'hint', style:'text-align:center'}, `${clubs.length} clubs`) : null,
     h('div', {class:'card'}, h('button', {class:'btn ghost', onclick: () => parentGate(() => showLeaveClub(club.clubId, pid))}, '🚪 Leave club'), h('div', {style:'height:6px'}), h('button', {class:'btn ghost', onclick: () => parentGate(() => showJoinClub(pid))}, '➕ Join another club')),
     signOutCard());
 }
 
 function signOutCard() {
-  return h('div', {class:'card'}, h('button', {class:'btn ghost', onclick: () => parentGate(() => { CLOUD.signOut(); go('club'); })}, 'Sign out'), h('div', {style:'height:6px'}), h('button', {class:'btn ghost', style:'color:var(--no)', onclick: () => parentGate(() => showDeleteAccount())}, 'Delete account'));
+  return h('div', {class:'card'}, h('div', {class:'hint', style:'text-align:center;margin-bottom:8px'}, CLOUD.name ? `${emojiOf(CLOUD.name)} You are ${CLOUD.name}` : ''), h('button', {class:'btn ghost', onclick: () => parentGate(() => { CLOUD.signOut(); })}, 'Sign out'), h('div', {style:'height:6px'}), h('button', {class:'btn ghost', style:'color:var(--no)', onclick: () => parentGate(() => showDeleteAccount())}, 'Delete account'));
 }
 
-function showSignIn() {
-  const emailI = h('input', {type:'email', placeholder:'Parent email', 'aria-label':'Email', style:'width:100%;min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--soft);color:var(--ink);font:600 18px var(--fb);text-align:center;padding:0 12px;margin-bottom:8px;box-sizing:border-box', autocomplete:'email'});
-  const passI = h('input', {type:'password', placeholder:'Password (10+ chars)', 'aria-label':'Password', style:'width:100%;min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--soft);color:var(--ink);font:600 18px var(--fb);text-align:center;padding:0 12px;margin-bottom:8px;box-sizing:border-box', autocomplete:'current-password'});
-  const msg = h('div', {class:'hint', style:'color:var(--no);min-height:20px'});
-  const signInBtn = h('button', {class:'btn ok', onclick: async () => {
-    msg.textContent = '';
+/* ----- the secret-number pad: 4 dots, big buttons, no typing ----- */
+function pinPad(onDone) {
+  let v = '', busy = false;
+  const dots = h('div', {class:'pin-dots', role:'img', 'aria-label':'secret number'});
+  const paint = () => dots.replaceChildren(...[0,1,2,3].map(i => h('span', {class: i < v.length ? 'on' : ''})));
+  const add = d => { if (busy || v.length >= 4) return; v += d; paint(); if (v.length === 4) setTimeout(() => onDone(v), 160); };
+  const pad = h('div', {class:'keypad'});
+  for (let i = 1; i <= 9; i++) pad.append(h('button', {'aria-label':String(i), onclick: () => add(i)}, String(i)));
+  pad.append(h('button', {'aria-label':'Erase', onclick: () => { if (!busy) { v = v.slice(0, -1); paint(); } }}, '⌫'), h('button', {'aria-label':'0', onclick: () => add(0)}, '0'), h('span'));
+  paint();
+  return { el: h('div', {}, dots, pad), clear() { v = ''; busy = false; paint(); }, hold() { busy = true; },
+    shake() { dots.classList.add('shake'); setTimeout(() => dots.classList.remove('shake'), 450); } };
+}
+const cancelBtn = () => h('button', {class:'linkbtn', onclick: () => { sheet.hidden = true; }}, 'Cancel');
+const offlineMsg = 'No internet right now. Try again!';
+
+/* ----- I have a name: tap it, then the secret number ----- */
+async function showNameGrid() {
+  sheetBox.replaceChildren(h('h2', {id:'sheetT'}, '🐾 Tap your name'), h('div', {class:'hint'}, '⏳ Loading…'), cancelBtn()); sheet.hidden = false;
+  let names;
+  try { names = await CLOUD.namesClaimed(); }
+  catch (e) { sheetBox.replaceChildren(h('h2', {id:'sheetT'}, '📴 No internet'), h('div', {class:'hint'}, 'You need the internet to sign in.'), h('div', {style:'height:10px'}), h('button', {class:'btn', onclick: showNameGrid}, '🔄 Try again'), cancelBtn()); return; }
+  if (!names.length) { sheetBox.replaceChildren(h('h2', {id:'sheetT'}, '🐾 No names yet'), h('div', {class:'hint'}, 'Be the first! Tap “I’m new”.'), h('div', {style:'height:10px'}), h('button', {class:'btn ok', onclick: showNewKid}, "🌟 I'm new"), cancelBtn()); return; }
+  sheetBox.replaceChildren(h('h2', {id:'sheetT'}, '🐾 Tap your name'),
+    h('div', {class:'namegrid'}, names.map(n => h('button', {class:'nbtn', onclick: () => showPinLogin(n)}, h('span', {class:'em'}, emojiOf(n)), n))),
+    cancelBtn());
+}
+
+function showPinLogin(name) {
+  const msg = h('div', {class:'msg-no', role:'alert'});
+  const pad = pinPad(async pin => {
+    pad.hold(); msg.textContent = '';
     try {
-      await CLOUD.signIn(emailI.value.trim(), passI.value);
-      // Show "Who's playing?" after sign-in
-      showWhoIsPlaying();
+      await CLOUD.login(name, pin);
+      sheet.hidden = true; go('club'); toast(`${emojiOf(name)} Welcome back, ${name}!`);
     } catch (e) {
-      msg.textContent = e.code === 'UserNotConfirmedException' ? 'Check your email for a confirmation code.' : (e.message || 'Sign-in failed');
+      if (e.status === 429) { sheetBox.replaceChildren(h('div', {class:'bigem'}, '⏳'), h('h2', {id:'sheetT'}, 'Too many tries!'), h('div', {class:'hint'}, 'Ask a grown-up to help.'), h('div', {style:'height:10px'}), h('button', {class:'btn', onclick: () => { sheet.hidden = true; }}, 'OK')); return; }
+      msg.textContent = e.offline ? offlineMsg : e.status === 401 ? "That's not it. Try again!" : 'Something went wrong. Try again!';
+      pad.shake(); pad.clear();
     }
-  }}, 'Sign in');
-  sheetBox.replaceChildren(h('h2', {id:'sheetT'}, '🔑 Sign in'), emailI, passI, msg, signInBtn,
-    h('div', {style:'height:8px'}),
-    h('button', {class:'btn ghost', style:'width:100%', onclick: () => showSignUp()}, 'Create account'),
-    h('button', {class:'btn ghost', style:'width:100%;margin-top:4px', onclick: () => showForgot()}, 'Forgot password?'),
-    h('button', {class:'btn ghost', style:'width:100%;margin-top:4px', onclick: () => { sheet.hidden = true; }}, 'Cancel'));
-  sheet.hidden = false;
-}
-
-function showSignUp() {
-  const emailI = h('input', {type:'email', placeholder:'Parent email', 'aria-label':'Email', style:'width:100%;min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--soft);color:var(--ink);font:600 18px var(--fb);text-align:center;padding:0 12px;margin-bottom:8px;box-sizing:border-box', autocomplete:'email'});
-  const passI = h('input', {type:'password', placeholder:'Password (10+ chars)', 'aria-label':'Password', style:'width:100%;min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--soft);color:var(--ink);font:600 18px var(--fb);text-align:center;padding:0 12px;margin-bottom:8px;box-sizing:border-box', autocomplete:'new-password'});
-  const msg = h('div', {class:'hint', style:'color:var(--no);min-height:20px'});
-  sheetBox.replaceChildren(h('h2', {id:'sheetT'}, '📝 Create account'), emailI, passI, msg,
-    h('button', {class:'btn ok', onclick: async () => {
-      msg.textContent = '';
-      try {
-        await CLOUD.signUp(emailI.value.trim(), passI.value);
-        showConfirm(emailI.value.trim());
-      } catch (e) { msg.textContent = e.message || 'Sign-up failed'; }
-    }}, 'Sign up'),
-    h('div', {style:'height:8px'}),
-    h('button', {class:'btn ghost', style:'width:100%', onclick: () => showSignIn()}, '← Back to sign in'));
-  sheet.hidden = false;
-}
-
-function showConfirm(email) {
-  const codeI = h('input', {type:'text', inputmode:'numeric', placeholder:'6-digit code', 'aria-label':'Confirmation code', maxlength:'6', style:'width:100%;min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--soft);color:var(--ink);font:800 24px var(--fd);text-align:center;padding:0 12px;margin-bottom:8px;letter-spacing:.2em;box-sizing:border-box'});
-  const msg = h('div', {class:'hint', style:'color:var(--no);min-height:20px'});
-  sheetBox.replaceChildren(h('h2', {id:'sheetT'}, '📧 Check your email'), h('div', {class:'hint'}, `Enter the code sent to ${email}`), codeI, msg,
-    h('button', {class:'btn ok', onclick: async () => {
-      msg.textContent = '';
-      try {
-        await CLOUD.confirmSignUp(email, codeI.value.trim());
-        showSignIn();
-      } catch (e) { msg.textContent = e.message || 'Invalid code'; }
-    }}, 'Confirm'),
-    h('div', {style:'height:8px'}),
-    h('button', {class:'btn ghost', style:'width:100%', onclick: () => showSignIn()}, '← Back to sign in'));
-  sheet.hidden = false;
-}
-
-function showForgot() {
-  const emailI = h('input', {type:'email', placeholder:'Parent email', 'aria-label':'Email', style:'width:100%;min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--soft);color:var(--ink);font:600 18px var(--fb);text-align:center;padding:0 12px;margin-bottom:8px;box-sizing:border-box', autocomplete:'email'});
-  const msg = h('div', {class:'hint', style:'color:var(--no);min-height:20px'});
-  sheetBox.replaceChildren(h('h2', {id:'sheetT'}, '🔑 Reset password'), h('div', {class:'hint'}, 'Enter your email to get a reset code.'), emailI, msg,
-    h('button', {class:'btn ok', onclick: async () => {
-      msg.textContent = '';
-      try {
-        await CLOUD.forgotPassword(emailI.value.trim());
-        showResetConfirm(emailI.value.trim());
-      } catch (e) { msg.textContent = e.message || 'Error'; }
-    }}, 'Send code'),
-    h('button', {class:'btn ghost', style:'width:100%;margin-top:8px', onclick: () => showSignIn()}, '← Back to sign in'));
-  sheet.hidden = false;
-}
-
-function showResetConfirm(email) {
-  const codeI = h('input', {type:'text', inputmode:'numeric', placeholder:'6-digit code', 'aria-label':'Code', maxlength:'6', style:'width:100%;min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--soft);color:var(--ink);font:800 24px var(--fd);text-align:center;padding:0 12px;margin-bottom:8px;letter-spacing:.2em;box-sizing:border-box'});
-  const passI = h('input', {type:'password', placeholder:'New password (10+ chars)', 'aria-label':'New password', style:'width:100%;min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--soft);color:var(--ink);font:600 18px var(--fb);text-align:center;padding:0 12px;margin-bottom:8px;box-sizing:border-box', autocomplete:'new-password'});
-  const msg = h('div', {class:'hint', style:'color:var(--no);min-height:20px'});
-  sheetBox.replaceChildren(h('h2', {id:'sheetT'}, '🔑 Set new password'), codeI, passI, msg,
-    h('button', {class:'btn ok', onclick: async () => {
-      msg.textContent = '';
-      try {
-        await CLOUD.confirmForgotPassword(email, codeI.value.trim(), passI.value);
-        showSignIn(); toast('Password updated!');
-      } catch (e) { msg.textContent = e.message || 'Error'; }
-    }}, 'Set password'));
-  sheet.hidden = false;
-}
-
-async function showWhoIsPlaying() {
-  sheet.hidden = true;
-  const players = await CLOUD.listPlayers();
-  if (!players.length) {
-    // First time: create a player and link it
-    const newP = await CLOUD.createPlayer();
-    await CLOUD.linkPlayer(newP.playerId);
-    activeKey = `${KEY}:${newP.playerId}`;
-    // Upload existing local progress
-    await syncNow();
-    toast(`Welcome, ${newP.displayName}!`);
-    go('club'); return;
-  }
-  const kids = h('div', {style:'display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:8px'});
-  players.forEach(p => {
-    const btn = h('button', {style:'background:var(--surf);border:2px solid var(--line);border-radius:18px;padding:10px 14px;text-align:center;min-width:80px', onclick: async () => {
-      sheet.hidden = true;
-      syncMeta.playerId = p.playerId; saveSyncMeta();
-      activeKey = `${KEY}:${p.playerId}`;
-      // Load this player's local save if any, then sync
-      const saved = loadState(activeKey);
-      if (saved) Object.assign(S, fresh(), saved);
-      await syncNow();
-      grant(); paintStars(); paintPet(); go('club');
-    }});
-    btn.append(h('div', {style:'width:48px;height:48px;margin:0 auto', html:catSVG({coat:p.coat||0, wear:p.wear||[]})}), h('div', {style:'font:700 13px var(--fb);margin-top:4px'}, p.displayName));
-    kids.append(btn);
   });
-  kids.append(h('button', {style:'background:var(--soft);border:2px dashed var(--line);border-radius:18px;padding:10px 14px;min-width:80px', onclick: async () => {
-    sheet.hidden = true;
-    const newP = await CLOUD.createPlayer();
-    await CLOUD.linkPlayer(newP.playerId);
-    toast(`Welcome, ${newP.displayName}!`);
-    go('club');
-  }}, h('div', {style:'font-size:30px'}, '➕'), h('div', {style:'font:700 13px var(--fb);margin-top:4px'}, 'New player')));
-  sheetBox.replaceChildren(h('h2', {id:'sheetT'}, '🐱 Who\'s playing?'), h('div', {class:'hint'}, 'Tap your kitten!'), kids);
+  sheetBox.replaceChildren(h('div', {class:'bigem'}, emojiOf(name)), h('h2', {id:'sheetT'}, name), h('div', {class:'hint'}, 'Your secret number'), pad.el, msg,
+    h('button', {class:'linkbtn', onclick: showNameGrid}, "That's not me"), cancelBtn());
   sheet.hidden = false;
+}
+
+/* ----- I'm new: pick a name, make a secret number twice, write it down, then claim ----- */
+function showNewKid() {
+  const shown = []; let name = null, pin1 = null;
+  const claimIt = async (pin, btn) => {
+    btn.disabled = true; btn.textContent = '⏳';
+    try {
+      await CLOUD.claim(name, pin);
+      sheet.hidden = true; go('club'); toast(`🎉 Welcome, ${name}!`);
+    } catch (e) {
+      if (e.status === 409) { stepNames('Oops, someone else got that one! Pick another.'); return; }
+      btn.disabled = false; btn.textContent = 'I wrote it down ✓';
+      const m = sheetBox.querySelector('.msg-no'); if (m) m.textContent = e.offline ? offlineMsg : 'Something went wrong. Try again!';
+    }
+  };
+  const stepWrite = pin => {
+    const btn = h('button', {class:'btn ok', disabled:true, onclick: () => claimIt(pin, btn)}, 'Wait… 3');
+    let n = 3; const tick = setInterval(() => { n--; if (!btn.isConnected) { clearInterval(tick); return; } if (n > 0) btn.textContent = `Wait… ${n}`; else { clearInterval(tick); btn.disabled = false; btn.textContent = 'I wrote it down ✓'; } }, 1000);
+    sheetBox.replaceChildren(h('h2', {id:'sheetT'}, '✏️ Write this down!!'),
+      h('div', {class:'writedown'}, h('div', {class:'bigem'}, emojiOf(name)), h('div', {class:'wd-name'}, name), h('div', {class:'wd-pin', 'aria-label':'secret number ' + pin.split('').join(' ')}, pin)),
+      h('div', {class:'wd-big'}, 'Make sure to write this down!!'), h('div', {class:'hint'}, 'You need it to get back in. A grown-up can take a screenshot.'),
+      h('div', {class:'msg-no', role:'alert'}), btn);
+  };
+  const stepPin2 = () => {
+    const msg = h('div', {class:'msg-no'});
+    const pad = pinPad(p => { if (p === pin1) stepWrite(p); else { pad.shake(); msg.textContent = 'Oops, try again!'; setTimeout(stepPin1, 900); } });
+    sheetBox.replaceChildren(h('div', {class:'bigem'}, emojiOf(name)), h('h2', {id:'sheetT'}, 'Type it again'), h('div', {class:'hint'}, 'Same secret number'), pad.el, msg, cancelBtn());
+  };
+  const stepPin1 = () => {
+    const pad = pinPad(p => { pin1 = p; stepPin2(); });
+    sheetBox.replaceChildren(h('div', {class:'bigem'}, emojiOf(name)), h('h2', {id:'sheetT'}, 'Make a secret number'), h('div', {class:'hint'}, '4 numbers you will remember'), pad.el, h('div', {style:'height:8px'}), h('button', {class:'linkbtn', onclick: () => stepNames()}, '← Pick a different name'), cancelBtn());
+  };
+  async function stepNames(note) {
+    sheetBox.replaceChildren(h('h2', {id:'sheetT'}, '🌟 Pick your name'), h('div', {class:'hint'}, '⏳ Loading…'), cancelBtn()); sheet.hidden = false;
+    let r;
+    try { r = await CLOUD.namesAvailable(shown); }
+    catch (e) { sheetBox.replaceChildren(h('h2', {id:'sheetT'}, '📴 No internet'), h('div', {class:'hint'}, 'You need the internet to pick a name.'), h('div', {style:'height:10px'}), h('button', {class:'btn', onclick: () => stepNames()}, '🔄 Try again'), cancelBtn()); return; }
+    if (r.full || !r.names.length) { sheetBox.replaceChildren(h('div', {class:'bigem'}, '🐾'), h('h2', {id:'sheetT'}, 'All the names are taken'), h('div', {class:'hint'}, 'Ask a grown-up!'), h('div', {style:'height:10px'}), h('button', {class:'btn', onclick: () => { sheet.hidden = true; }}, 'OK')); return; }
+    r.names.forEach(n => { if (!shown.includes(n)) shown.push(n); });
+    sheetBox.replaceChildren(h('h2', {id:'sheetT'}, '🌟 Pick your name'), note ? h('div', {class:'msg-no'}, note) : h('div', {class:'hint'}, 'Tap the one you like!'),
+      h('div', {class:'names'}, r.names.map(n => h('button', {class:'nbtn', onclick: () => { name = n; stepPin1(); }}, h('span', {class:'em'}, emojiOf(n)), n))),
+      h('button', {class:'btn ghost', style:'width:100%', onclick: () => stepNames()}, '🔀 Show me more names'), cancelBtn());
+  }
+  stepNames();
 }
 
 function showCreateClub(pid) {
@@ -2095,7 +2134,7 @@ function showLeaveClub(clubId, pid) {
 }
 
 function showDeleteAccount() {
-  sheetBox.replaceChildren(h('h2', {id:'sheetT'}, '⚠️ Delete account?'), h('div', {class:'hint'}, 'This permanently deletes the account, all players and progress. This cannot be undone.'),
+  sheetBox.replaceChildren(h('h2', {id:'sheetT'}, '⚠️ Delete account?'), h('div', {class:'hint'}, 'This permanently deletes this animal name, the stars and kittens, and the club spots. The name goes back to the pile. This cannot be undone.'),
     h('div', {style:'height:12px'}),
     h('button', {class:'btn', style:'background:var(--no);color:#fff', onclick: async () => {
       try { await CLOUD.deleteAccount(); sheet.hidden = true; toast('Account deleted'); }
@@ -2115,16 +2154,17 @@ function go(t){
   const v = $('#view'); v.replaceChildren(); VIEWS[t](v); window.scrollTo(0, 0);
 }
 TABS.forEach(([k, l]) => $('#nav').append(h('button', {'data-t':k, onclick:() => go(k)}, h('span', {html:`<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>`}), l)));
+// Restore the signed-in kid's own save (or the save of a kid whose sign-in expired) before the first paint
+if (CLOUD_ACTIVE && syncMeta.playerId) {
+  activeKey = `${KEY}:${syncMeta.playerId}`;
+  const saved = loadState(activeKey); if (saved) S = Object.assign(fresh(), saved);
+}
 S.cats.forEach((c, i) => { if (!c.name) queue.push({type:'name', i, first:i === 0}); });
 grant();
 paintStars(); paintPet(); go(S.tab);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { dayTick(); if (CLOUD.signedIn) syncNow(); } });
-// Restore signed-in state: load the per-player key if one was active
-if (CLOUD_ACTIVE && syncMeta.playerId) {
-  activeKey = `${KEY}:${syncMeta.playerId}`;
-  const saved = loadState(activeKey); if (saved) Object.assign(S, fresh(), saved);
-  CLOUD.refresh().then(() => syncNow()).catch(() => {});
-}
-if (window.__TEST__) window.__T = {S:() => S, makeShareProblem, digits, makeProblem, makeSkipProblem, giveFish, miss, SHOP, marks, go, award, grant, dayTick, REWARDS, cost, catSVG, queue};
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { dayTick(); if (CLOUD.signedIn) syncNow(); paintSyncDot(); } });
+if (CLOUD.signedIn) { syncDirty = true; saveSeq++; syncNow(); }
+paintSyncDot();
+if (window.__TEST__) window.__T = {S:() => S, makeShareProblem, digits, makeProblem, makeSkipProblem, giveFish, miss, SHOP, marks, go, award, grant, dayTick, REWARDS, cost, catSVG, queue, CLOUD, syncNow, sync:() => ({dirty:syncDirty, meta:syncMeta, retryN}), emojiOf, KEYS:{KEY, SYNC_KEY, LAST_NAME_KEY, LB_KEY, CLUBS_KEY}};
 })();
 </script>

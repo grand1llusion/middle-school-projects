@@ -1,3 +1,21 @@
+# Meow Math backend
+
+## Reset a forgotten PIN (do this by hand, there is no email recovery)
+
+```bash
+cd infra/meow-math
+npx tsx scripts/reset-pin.ts FluffyKitten --yes        # prints a new random 4-digit PIN
+npx tsx scripts/reset-pin.ts FluffyKitten --pin 2468 --yes
+```
+
+Uses your normal AWS profile and reads the table, pool and secret names from the deployed `MeowMathStack` outputs.
+Other admin commands: `list-names.ts` (who has which name), `release-name.ts <Name> --yes` (delete a kid and free the name),
+`add-names.ts <file.json> --yes` (more than 50 players, then `npx cdk deploy`), `migrate-to-animal-names.ts` (one-time, dry run by default).
+
+The PIN secret (`meow-math/pin-pepper` in Secrets Manager) must never be deleted or rotated: every PIN depends on it.
+
+---
+
 # Welcome to your CDK TypeScript project
 
 This is a blank project for CDK development with TypeScript.

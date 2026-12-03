@@ -8,6 +8,20 @@ updated: 2026-12-03
 
 # Meow Math: animal-name + PIN sign-in, and a finished offline-first leaderboard
 
+> **STATUS (Dec 3): built and tested, NOT deployed, NOT published.** Sections 2 to 5 and 8 are implemented in this repo
+> (backend, admin scripts, app screens, tests). What is left is the runbook at the bottom: `cdk diff`, `cdk deploy`,
+> smoke test, migration, publish. The app on GitHub Pages still has the old email sign-in until then.
+>
+> **Where this differs from the plan below**
+> - Admin and migration scripts are TypeScript run with `npx tsx` (so they reuse the Lambda code), not `.mjs`. `add-names` also updates both copies of `animal-names.json`.
+> - Cognito: a **new** pool `meow-math-kids` (usernames, no email). The old email pool cannot be changed in place, so it stays as `Parents` (self sign-up off) only for the migration, and is no longer used by the API. The PIN secret is a Secrets Manager secret `meow-math/pin-pepper` created by the stack.
+> - The server returns the new Cognito `clientId` at sign-in and the app stores it, so `config.json` does not need a new client id. Only `apiUrl` is required.
+> - `POST /v1/players` and `DELETE /v1/players/{id}` are removed (one kid account = one player).
+> - Also fixed: the leaderboard update was a fire-and-forget promise that Lambda could drop; and the app re-synced every 3 s forever because `grant()` re-saved after each sync.
+> - Club join still uses the 6-letter code typed on screen (existing behavior). Sign-in itself has no typing.
+> - Opening the app signed out of an old email account keeps that kid's local save; after migration she signs in with her new name and PIN and the same save returns (migration keeps `playerId`).
+
+
 Hand this file to Claude Code (the CLI) in a clone of `grand1llusion/middle-school-projects`. It replaces parent-email sign-in with preset animal names and a 4-digit PIN, and finishes the Club leaderboard. It builds on `_src/math-grade2/AWS-HANDOFF.md` (the backend already deployed from `infra/meow-math`).
 
 ## Kickoff prompt (paste this into the CLI)
@@ -187,3 +201,16 @@ Add or extend tests alongside the existing ones (`infra/meow-math/lambda/tests`,
 - [ ] The leaderboard works offline from the cache and says so.
 - [ ] Existing players were migrated with their progress intact and the old parent accounts are gone.
 - [ ] Existing tests still pass; the new tests pass; screenshots look right at both phone sizes.
+
+## 12. Runbook for the remaining steps (needs your AWS profile)
+
+```bash
+cd infra/meow-math && npm ci && npm run typecheck && npx vitest run lambda/tests
+npx cdk diff            # expect: new Kids pool + client, new secret, new routes, Parents pool self sign-up off
+npx cdk deploy          # old parent sign-in stops working here, so do step 2 right after
+npm run kid:migrate                          # dry run: shows which animal name each current player gets
+npm run kid:migrate -- --yes                 # for real; writes migration-pins.csv (gitignored). Hand out PINs, then delete it
+cd ../../_src/math-grade2 && ./build.sh      # config.json needs only apiUrl
+python3 ../../_tools/publish_lab.py --html build/index.html --dest math/grade2 --class Math --app-name "Meow Math" --subtitle "2nd grade" --description "Meow Math" --color "#F48FB1" --label MM   # same args as the last publish
+```
+Smoke test after deploy with a throwaway name: claim, sign in, 5 wrong PINs (locked), `npm run kid:reset-pin -- <Name> --yes`, `npm run kid:release -- <Name> --yes`.

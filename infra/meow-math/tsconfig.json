@@ -29,11 +29,14 @@
     "types": [
       "jest",
       "node"
-    ]
+    ],
+    "resolveJsonModule": true,
+    "esModuleInterop": true
   },
   "exclude": [
     "node_modules",
     "cdk.out",
-    "lambda"
+    "lambda",
+    "scripts"
   ]
 }

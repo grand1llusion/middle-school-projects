@@ -1,0 +1,19 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": [
+      "node"
+    ],
+    "module": "esnext",
+    "moduleResolution": "bundler"
+  },
+  "include": [
+    "scripts/**/*",
+    "lambda/**/*"
+  ],
+  "exclude": [
+    "node_modules",
+    "cdk.out",
+    "lambda/tests"
+  ]
+}

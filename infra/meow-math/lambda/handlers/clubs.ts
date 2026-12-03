@@ -6,6 +6,7 @@ import { ddb, TABLE } from '../shared/db';
 import { ok, created, err } from '../shared/response';
 import { clubId as genClubId, inviteCode as genInviteCode } from '../shared/ids';
 import { getWeekId } from '../shared/week';
+import { rankRows } from '../shared/weekly';
 import { getSub, verifyPlayerOwnership } from './players';
 
 const BLOCKLIST = ['fuck','shit','ass','bitch','cunt','damn','hell','piss','cock','dick'];
@@ -228,34 +229,51 @@ export const getLeaderboard = async (event: APIGatewayProxyEventV2WithJWTAuthori
     const ownIdx = sorted.findIndex(m => m['sk'] === `M#${pid}`);
     const ownRow = ownIdx >= 0 ? toRow(sorted[ownIdx], ownIdx + 1) : null;
 
-    return ok({ period: 'all', rows: top10, ownRow });
+    return ok({ period: 'all', rows: top10, ownRow, total: sorted.length, updatedAt: new Date().toISOString() });
   }
 
-  // Weekly
+  // Weekly: stars earned this week. Members who have not played yet are listed at 0.
   const weekId = getWeekId();
-  const all = await ddb.send(new QueryCommand({
-    TableName: TABLE,
-    KeyConditionExpression: 'pk = :pk',
-    ExpressionAttributeValues: { ':pk': `C#${cid}#W#${weekId}` },
-    ScanIndexForward: false, // highest score first (sort key descends)
-    Limit: 30,
-  }));
+  const [scored, members] = await Promise.all([
+    ddb.send(new QueryCommand({
+      TableName: TABLE,
+      KeyConditionExpression: 'pk = :pk',
+      ExpressionAttributeValues: { ':pk': `C#${cid}#W#${weekId}` },
+    })),
+    ddb.send(new QueryCommand({
+      TableName: TABLE,
+      KeyConditionExpression: 'pk = :pk AND begins_with(sk, :prefix)',
+      ExpressionAttributeValues: { ':pk': `C#${cid}`, ':prefix': 'M#' },
+    })),
+  ]);
 
-  const rows = all.Items ?? [];
-  const toRow = (r: Record<string, unknown>, rank: number) => ({
-    rank,
-    playerId: r['playerId'],
-    displayName: r['displayName'],
-    coat: r['coat'],
-    wear: r['wear'],
-    stars: r['stars'],
-    streak: r['streak'],
-    kittens: r['kittens'],
+  type Row = { playerId: string; displayName?: string; coat?: unknown; wear?: unknown; stars: number; streak?: number; kittens?: number; reachedAt?: string };
+  const byPlayer = new Map<string, Row>();
+  for (const m of members.Items ?? []) {
+    const id = (m['sk'] as string).replace('M#', '');
+    byPlayer.set(id, { playerId: id, displayName: m['displayName'] as string, coat: m['coat'], wear: m['wear'], stars: 0, streak: 0, kittens: (m['kittens'] as number) ?? 0 });
+  }
+  for (const r of scored.Items ?? []) {
+    const id = r['playerId'] as string;
+    if (!byPlayer.has(id)) continue; // left the club
+    byPlayer.set(id, {
+      playerId: id, displayName: r['displayName'] as string, coat: r['coat'], wear: r['wear'],
+      stars: r['stars'] as number, streak: r['streak'] as number, kittens: r['kittens'] as number, reachedAt: r['reachedAt'] as string | undefined,
+    });
+  }
+
+  const ranked = rankRows([...byPlayer.values()]);
+  const toRow = (r: Row & { rank: number }) => ({
+    rank: r.rank, playerId: r.playerId, displayName: r.displayName, coat: r.coat, wear: r.wear,
+    stars: r.stars, streak: r.streak ?? 0, kittens: r.kittens ?? 0,
   });
+  const ownRank = ranked.find(r => r.playerId === pid);
 
-  const top10 = rows.slice(0, 10).map((r, i) => toRow(r, i + 1));
-  const ownIdx = rows.findIndex(r => r['playerId'] === pid);
-  const ownRow = ownIdx >= 0 ? toRow(rows[ownIdx], ownIdx + 1) : null;
-
-  return ok({ period: 'week', weekId, rows: top10, ownRow });
+  return ok({
+    period: 'week', weekId,
+    rows: ranked.slice(0, 10).map(toRow),
+    ownRow: ownRank ? toRow(ownRank) : null,
+    total: ranked.length,
+    updatedAt: new Date().toISOString(),
+  });
 };

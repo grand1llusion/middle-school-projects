@@ -7,6 +7,7 @@ import { ddb, TABLE } from '../shared/db';
 import { ok, err } from '../shared/response';
 import { merge, type ProgressDoc } from '../shared/merge';
 import { getWeekId } from '../shared/week';
+import { weeklyScore, type WeekBase } from '../shared/weekly';
 import { getSub, verifyPlayerOwnership } from './players';
 
 const cw = new CloudWatchClient({ region: process.env.REGION ?? 'us-west-2' });
@@ -128,8 +129,10 @@ export const putProgress = async (event: APIGatewayProxyEventV2WithJWTAuthorizer
       throw e;
     }
 
-    // Update weekly scores in clubs (best-effort, non-blocking)
-    updateWeeklyScores(pid, sub, merged, leaderboardStars).catch(() => { /* non-critical */ });
+    // Update weekly scores in clubs. Awaited: a Lambda can be frozen right after it returns,
+    // which would drop a background promise. Failures never fail the save.
+    await updateWeeklyScores(pid, sub, merged, leaderboardStars, lastStars)
+      .catch(e => console.error('weekly update failed', e));
 
     return ok({ doc: merged, rev: newRev });
   }
@@ -137,7 +140,16 @@ export const putProgress = async (event: APIGatewayProxyEventV2WithJWTAuthorizer
   return err(409, 'conflict');
 };
 
-async function updateWeeklyScores(pid: string, sub: string, doc: ProgressDoc, leaderboardStars: number): Promise<void> {
+export async function updateWeeklyScores(pid: string, sub: string, doc: ProgressDoc, leaderboardStars: number, starsBefore: number): Promise<void> {
+  const weekId = getWeekId();
+  const baseItem = await ddb.send(new GetCommand({ TableName: TABLE, Key: { pk: `PL#${pid}`, sk: 'WEEKBASE' } }));
+  const { base, score } = weeklyScore(
+    baseItem.Item ? { weekId: baseItem.Item['weekId'] as string, baseStars: baseItem.Item['baseStars'] as number } as WeekBase : undefined,
+    weekId, starsBefore, leaderboardStars);
+  if (!baseItem.Item || baseItem.Item['weekId'] !== base.weekId) {
+    await ddb.send(new PutCommand({ TableName: TABLE, Item: { pk: `PL#${pid}`, sk: 'WEEKBASE', ...base } }));
+  }
+
   const clubs = await ddb.send(new QueryCommand({
     TableName: TABLE,
     KeyConditionExpression: 'pk = :pk AND begins_with(sk, :prefix)',
@@ -153,9 +165,8 @@ async function updateWeeklyScores(pid: string, sub: string, doc: ProgressDoc, le
   const wear: string[] = (playerInfo.Item?.['wear'] as string[]) ?? [];
   const displayName = (playerInfo.Item?.['displayName'] as string) ?? '';
 
-  const weekId = getWeekId();
   const kittens = doc.cats.length;
-  const paddedStars = String(leaderboardStars).padStart(6, '0');
+  const paddedStars = String(score).padStart(6, '0');
   const expiresAt = Math.floor(Date.now() / 1000) + 60 * 24 * 60 * 60; // 60 days TTL
 
   for (const club of clubs.Items) {
@@ -174,11 +185,14 @@ async function updateWeeklyScores(pid: string, sub: string, doc: ProgressDoc, le
       },
     }));
 
+    const mine = (existing.Items ?? []).find(r => r['sk'] === scoreKey.sk);
+    const reachedAt = (mine?.['reachedAt'] as string | undefined) ?? new Date().toISOString();
+
     const writes: object[] = [
       {
         Put: {
           TableName: TABLE,
-          Item: { ...scoreKey, playerId: pid, displayName, coat, wear, stars: leaderboardStars, streak: doc.streak, kittens, expiresAt },
+          Item: { ...scoreKey, playerId: pid, displayName, coat, wear, stars: score, streak: doc.streak, kittens, reachedAt, expiresAt },
         },
       },
       {

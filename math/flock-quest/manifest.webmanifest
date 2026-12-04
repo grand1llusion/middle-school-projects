@@ -1,13 +1,13 @@
 {
   "name": "Flock Quest",
   "short_name": "Flock Quest",
-  "description": "Practice math, rescue sheep, grow an endless meadow and beat the Neon Wizard G.O.A.T.",
+  "description": "6th grade · Adv Math 7 · Rescue the flock",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#E7EFE2",
-  "theme_color": "#D8E7CE",
+  "background_color": "#EDF2EE",
+  "theme_color": "#FFFFFF",
   "icons": [
     {
       "src": "icon-192.png",

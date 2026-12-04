@@ -5,15 +5,13 @@ https://grand1llusion.github.io/middle-school-projects/
 
 | Lab | Class | Path |
 | --- | --- | --- |
-| Science Lab · 6th grade Scientific Method | Science | [`science/`](science/) |
-| Plus & Minus Lab · 7th grade add, subtract, multiply & divide (Classic + Mult · Div modes) | Math | [`math/add-subtract/`](math/add-subtract/) |
-| Fraction Lab · 5th grade adding & subtracting fractions (Module 2) | Math | [`math/grade5-fractions/`](math/grade5-fractions/) |
+| Flock Quest · 6th grade Adv Math 7, rescue the flock (source `_src/flock-quest/`) | Math | [`math/flock-quest/`](math/flock-quest/) |
 | Meow Math · 2nd grade math app with kittens to earn — cloud save, friend clubs, weekly leaderboard (source `_src/math-grade2/`) | Math | [`math/grade2/`](math/grade2/) |
 
 ## How it is organized
 
 - `<class>/<unit>/` holds one published lab: `index.html`, `manifest.webmanifest`, and home-screen icons.
-  (`science/` is the first lab and stays at that path, because a home-screen icon is tied to its URL.)
+  Never rename a published lab's folder, because a home-screen icon is tied to its URL.
 - `labs.json` lists every lab. `index.html` at the root is generated from it, grouped by class.
 - `_src/<lab>/` holds each lab's source parts, build script, and tests. Folders starting with `_` are not published by GitHub Pages.
 - `_tools/publish_lab.py` wraps a built lab for full-screen iPhone use, writes its icons and manifest, updates `labs.json`, and rebuilds the landing page.

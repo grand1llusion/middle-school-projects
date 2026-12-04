@@ -1,26 +1,5 @@
 [
   {
-    "path": "science",
-    "class": "Science",
-    "app_name": "Science Lab",
-    "subtitle": "6th grade · Scientific Method",
-    "added": "2026-10-27"
-  },
-  {
-    "path": "math/add-subtract",
-    "class": "Math",
-    "app_name": "Plus & Minus",
-    "subtitle": "7th grade · Add, subtract, multiply & divide",
-    "added": "2026-11-03"
-  },
-  {
-    "path": "math/grade5-fractions",
-    "class": "Math",
-    "app_name": "Fraction Lab",
-    "subtitle": "5th grade · Adding & subtracting fractions",
-    "added": "2026-11-12"
-  },
-  {
     "path": "math/grade2",
     "class": "Math",
     "app_name": "Meow Math",

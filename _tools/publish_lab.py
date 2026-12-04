@@ -89,7 +89,7 @@ def landing(labs):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Middle School Projects</title>
-<link rel="icon" type="image/png" href="science/icon-192.png">
+<link rel="icon" type="image/png" href="math/flock-quest/icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
 <style>
 :root{--bg:#EDF2EE;--surf:#FFFFFF;--ink:#12261D;--mut:#566F63;--line:#D1DDD5;--x:#0A8273;--xt:#D3F0EA}

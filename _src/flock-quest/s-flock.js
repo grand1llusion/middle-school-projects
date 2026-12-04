@@ -28,10 +28,10 @@ function initFlock(){
   save();
 }
 function addSheep(o){
-  const f = S.fl, s = Object.assign({id:'s' + f.seq++, name:null, acc:'none', born:Date.now()}, o); f.sheep.push(s); return s;
+  const f = S.fl, s = Object.assign({id:'s' + f.seq++, name:null, acc:'none', born:Date.now()}, o); s.sex = sexOf(s); f.sheep.push(s); return s;
 }
 const herdHero = () => (S.fl && S.fl.sheep[0]) || {wool:'cream', face:'char', name:'Hero', acc:'none'};
-function sheepFor(sid, slot){ return {wool:WOOLS[(sid * 3 + slot * 5) % WOOLS.length], face:FACES[(sid + slot) % FACES.length], trait:TRAITS[(sid + slot * 3) % TRAITS.length][0], from:+sid, slot}; }
+function sheepFor(sid, slot){ const o = {wool:WOOLS[(sid * 3 + slot * 5) % WOOLS.length], face:FACES[(sid + slot) % FACES.length], trait:TRAITS[(sid + slot * 3) % TRAITS.length][0], from:+sid, slot}; o.sex = sexOf(o); return o; }
 const wearOpen = xpv => WEAR.filter(w => xpv >= w[2]);
 const zonesOpen = () => Math.max(2, 2 + Math.floor(S.fl.sheep.length / 3));
 const ZN = ['Clover Corner','Pond Pasture','Windmill Hill','Lavender Field','Brook Bridge','Hay Barn','Apple Orchard'];
@@ -64,13 +64,13 @@ function openSheet(build, dismissible){
   return close;
 }
 function nameSheet(s, done){
-  const used = S.fl.sheep.map(x => x.name), free = NAMES.filter(n => !used.includes(n)), seed = free.length ? pick(free) : 'Woolly';
+  const pool = sexOf(s) === 'ram' ? RAMNAMES : NAMES, used = S.fl.sheep.map(x => x.name), free = pool.filter(n => !used.includes(n)), seed = free.length ? pick(free) : 'Woolly';
   openSheet((box, close) => {
     const inp = h('input',{type:'text',maxlength:'14','aria-label':'Sheep name',value:seed}), art = h('div',{class:'art',html:sheepSVG(s)});
     const from = s.from === 'start' ? 'A lost lamb wandered into your meadow.' : s.rare ? s.line : `Rescued with ${SK[s.from] ? SK[s.from].n : 'your skills'}!`;
-    box.append(h('h2',{id:'sheetT'}, s.rare ? '🏅 A rare sheep!' : s.from === 'start' ? 'Meet your first sheep' : 'Sheep rescued! 🎉'), art, h('div',{}, from), h('div',{class:'tag',style:'align-self:center'}, `${s.trait} · ${s.wool === 'glow' ? 'glowing' : s.wool} wool`),
-      h('div',{class:'lbl'},'Name her'), inp,
-      h('div',{class:'grid2'}, h('button',{class:'btn ghost',onclick:() => { inp.value = pick(NAMES.filter(n => n !== inp.value)); }},'🎲 Another name'),
+    box.append(h('h2',{id:'sheetT'}, s.rare ? '🏅 A rare sheep!' : s.from === 'start' ? 'Meet your first sheep' : 'Sheep rescued! 🎉'), art, h('div',{}, from), h('div',{class:'tag',style:'align-self:center'}, `${sexOf(s) === 'ram' ? '♂ Ram' : '♀ Ewe'} · ${s.trait} · ${s.wool === 'glow' ? 'glowing' : s.wool} wool`),
+      h('div',{class:'lbl'},sexOf(s) === 'ram' ? 'Name him' : 'Name her'), inp,
+      h('div',{class:'grid2'}, h('button',{class:'btn ghost',onclick:() => { inp.value = pick(pool.filter(n => n !== inp.value)); }},'🎲 Another name'),
         h('button',{class:'btn hlb',onclick:() => { s.name = (inp.value || '').trim().slice(0, 14) || seed; save(); close(); toast(`${s.name} joined the herd`); }},'Welcome to the herd')));
   }, false);
   sheetOnClose = done || null;
@@ -122,8 +122,8 @@ function openMission(id, back){
   const intro = () => {
     v.replaceChildren(backBtn(back === 'meadow' ? 'Meadow' : 'Rescue map', exit),
       h('div',{class:'card pad col mission'}, h('div',{class:'scene',html:sceneSVG(prev, k)}), h('div',{class:'tag',style:'align-self:flex-start'}, 'Rescue mission'),
-        h('h2',{style:'font-size:22px'}, SCN[k].t), h('div',{}, `A ${prev.trait.toLowerCase()} sheep is in trouble, and a goat is lurking nearby. To ${SCN[k].v}, solve a ${t.n} challenge.`),
-        h('div',{class:'hint'}, `${t.e} ${t.n} · 3 problems · get 2 right to rescue her`), h('div',{class:'hint'}, first ? 'Reward: a new sheep for your herd.' : second ? 'Reward: her friend joins the herd (you mastered this skill).' : 'Patrol: extra hay for your herd.'),
+        h('h2',{style:'font-size:22px'}, SCN[k].t), h('div',{}, `A ${prev.trait.toLowerCase()} ${prev.sex === 'ram' ? 'ram' : 'ewe'} is in trouble, and a goat is lurking nearby. To ${SCN[k].v}, solve a ${t.n} challenge.`),
+        h('div',{class:'hint'}, `${t.e} ${t.n} · 5 problems · get 4 right to rescue ${prev.sex === 'ram' ? 'him' : 'her'}`), h('div',{class:'hint'}, first ? 'Reward: a new sheep for your herd.' : second ? 'Reward: a friend joins the herd (you mastered this skill).' : 'Patrol: extra hay for your herd.'),
         h('button',{class:'btn hlb',onclick:run},'Start the rescue'),
         h('button',{class:'btn ghost',onclick:() => { S.focus = id; go('learn'); }},'Practice this skill first')));
     window.scrollTo(0,0);
@@ -131,11 +131,11 @@ function openMission(id, back){
   const run = () => {
     if (cleanup){ cleanup(); cleanup = null; }
     const box = h('div',{class:'col'}); v.replaceChildren(box);
-    runSet(box, practiceSet(id, 3), {mode:'drill', onDone:(g, tt) => { const ok = g / tt >= .66; box.dataset.ok = ok ? '1' : '0'; if (ok) box._s = missionWin(id, v, back); },
+    runSet(box, practiceSet(id, 5), {mode:'drill', onDone:(g, tt) => { const ok = g / tt >= .8; box.dataset.ok = ok ? '1' : '0'; if (ok) box._s = missionWin(id, v, back); },
       actions:() => { const ok = box.dataset.ok === '1', s = box._s;
         return ok ? [h('div',{class:'card pad col c',style:'border:2px solid var(--ok)'}, h('div',{style:'font-size:34px'}, '🐑✨'), h('h2',{style:'font-size:21px'}, s ? 'Rescue complete!' : 'Patrol complete!'), h('div',{}, s ? 'A new sheep is joining your herd.' : '+2 hay for the herd.')),
             h('div',{class:'grid2'}, h('button',{class:'btn hlb',onclick:() => go('meadow')},'See the meadow'), h('button',{class:'btn ghost',onclick:exit},'Rescue map'))]
-          : [h('div',{class:'card pad col c',style:'border:2px solid var(--no)'}, h('div',{style:'font-size:34px'}, '🐐'), h('h2',{style:'font-size:21px'}, 'The goat blocked the way'), h('div',{}, 'You need 2 of 3. Review, then try a fresh rescue.')),
+          : [h('div',{class:'card pad col c',style:'border:2px solid var(--no)'}, h('div',{style:'font-size:34px'}, '🐐'), h('h2',{style:'font-size:21px'}, 'The goat blocked the way'), h('div',{}, 'You need 4 of 5. Review, then try a fresh rescue.')),
             h('div',{class:'grid2'}, h('button',{class:'btn hlb',onclick:run},'Try again'), h('button',{class:'btn ghost',onclick:() => { S.focus = id; go('learn'); }},'Practice lesson'))]; }});
     window.scrollTo(0,0);
   };
@@ -211,7 +211,7 @@ VIEWS.meadow = v => {
     const from = s.from === 'start' ? 'Wandered in from the hills' : s.rare ? s.line : `Rescued with ${SK[s.from] ? SK[s.from].e + ' ' + SK[s.from].n : 'a skill'}`;
     const nm = h('input',{type:'text',maxlength:'14',value:s.name || '','aria-label':'Rename sheep',style:'flex:1;min-width:0'});
     nm.addEventListener('change', () => { s.name = nm.value.trim().slice(0, 14) || s.name; save(); if (els[s.id]) els[s.id].querySelector('.nm').textContent = s.name; paintRoster(); });
-    info.replaceChildren(h('div',{class:'row',style:'flex-wrap:nowrap;gap:10px'}, h('div',{style:'width:70px;flex:none',html:sheepSVG(s)}), h('div',{style:'min-width:0;flex:1'}, h('div',{class:'row',style:'flex-wrap:nowrap'}, nm), h('div',{class:'hint'}, `${s.trait} · ${from}`))),
+    info.replaceChildren(h('div',{class:'row',style:'flex-wrap:nowrap;gap:10px'}, h('div',{style:'width:70px;flex:none',html:sheepSVG(s)}), h('div',{style:'min-width:0;flex:1'}, h('div',{class:'row',style:'flex-wrap:nowrap'}, nm), h('div',{class:'hint'}, `${sexOf(s) === 'ram' ? '♂ Ram' : '♀ Ewe'} · ${s.trait} · ${from}`))),
       h('div',{class:'row',style:'gap:6px'}, [['Graze','graze'],['Nap','nap'],['Hop','hop'],['Roll','roll'],['Baa!','bleat']].map(([l, a]) => h('button',{class:'chip',onclick:() => act(s, a)}, l))),
       h('div',{class:'lbl'},'Wardrobe'),
       h('div',{class:'row',style:'gap:6px'}, WEAR.map(([k, l, need]) => { const open = S.xp >= need; return h('button',{class:'chip' + (s.acc === k ? ' on' : ''),disabled:!open,'aria-pressed':String(s.acc === k),onclick:() => { s.acc = k; save(); const e = els[s.id]; e.querySelector('svg').outerHTML = sheepSVG(s); select(s.id); }}, open ? l : `🔒 ${need} XP`); })));
@@ -241,9 +241,9 @@ function flockProgress(v){
   v.append(h('div',{class:'card pad col'}, h('div',{class:'row sp'}, h('b',{style:'font:600 18px var(--fd)'}, '🐑 Your herd'), h('button',{class:'chip',onclick:() => go('meadow')},'Visit')),
     h('div',{class:'grid2'}, h('div',{class:'card pad c'}, h('div',{class:'lbl'},'Sheep'), h('b',{style:'font:600 26px var(--fd)'}, String(f.sheep.length))), h('div',{class:'card pad c'}, h('div',{class:'lbl'},'Rescues'), h('b',{style:'font:600 26px var(--fd)'}, `${rescuedN}/${Object.keys(SK).length}`))),
     h('div',{class:'hint'}, `🔥 ${f.streak}-day streak · 🌾 ${f.hay} hay · 🏅 ${Object.keys(f.bossWon).length}/4 rare sheep from bosses`)));
-  const wr = WEAR.slice(1).map(([k, l, need]) => `<div class="${S.xp >= need ? '' : 'lk'}"><span class="e">${{leaf:'🍃',flower:'🌼',bandana:'🟣',shades:'😎',party:'🎉',scarf:'🧣',cape:'🦸',wizard:'🧙'}[k]}</span>${l}<small>${S.xp >= need ? 'Unlocked' : need + ' XP'}</small></div>`);
+  const wr = WEAR.slice(1).map(([k, l, need, e]) => `<div class="${S.xp >= need ? '' : 'lk'}"><span class="e">${e}</span>${l}<small>${S.xp >= need ? 'Unlocked' : need + ' XP'}</small></div>`);
   const dc = DECOR.map(([need, e, l]) => `<div class="${S.xp >= need ? '' : 'lk'}"><span class="e">${e}</span>${l}<small>${S.xp >= need ? 'In meadow' : need + ' XP'}</small></div>`);
   v.append(h('div',{class:'card pad col'}, h('b',{style:'font:600 17px var(--fd)'}, '🎁 Rewards for your XP'), h('div',{class:'lbl'},'Wardrobe'), h('div',{class:'rgrid',html:wr.join('')}), h('div',{class:'lbl'},'Meadow decorations'), h('div',{class:'rgrid',html:dc.join('')})));
   v.append(h('details',{class:'card pad'}, h('summary',{style:'font-weight:700;min-height:40px;display:flex;align-items:center;cursor:pointer'}, 'How the herd works'),
-    h('div',{class:'col hint',style:'color:var(--ink);margin-top:6px'}, h('div',{}, '🗺️ Practice a skill, then rescue a sheep with its mission. 2 of 3 right wins.'), h('div',{}, '⭐ Master a skill (80%) and a second sheep can be rescued from it.'), h('div',{}, '🌾 Every 20 XP earns hay. New day: +3 free hay. A fed, watered herd earns +2 more.'), h('div',{}, '🔥 Practice 3 days in a row for +5 hay.'), h('div',{}, '🐐 Beat a boss with 90% for a rare sheep. More sheep open new zones, and the meadow never ends.'))));
+    h('div',{class:'col hint',style:'color:var(--ink);margin-top:6px'}, h('div',{}, '🗺️ Practice a skill, then rescue a sheep with its mission. 4 of 5 right wins.'), h('div',{}, '⭐ Master a skill (80%) and a second sheep can be rescued from it.'), h('div',{}, '🌾 Every 20 XP earns hay. New day: +3 free hay. A fed, watered herd earns +2 more.'), h('div',{}, '🔥 Practice 3 days in a row for +5 hay.'), h('div',{}, '🐐 Beat a boss with 90% for a rare sheep. More sheep open new zones, and the meadow never ends.'))));
 }

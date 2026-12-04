@@ -35,19 +35,19 @@ const BOSSES = [
   {key:'c', mode:'c', tag:'Adding & subtracting', name:'Count Nega-Goat',
    art:goatSVG({name:'Count Nega-Goat', coat:'#3B2A6B', trim:'#C9BCE6', fur:'#D9D3F2', snout:'#EFEAFB', beard:'#8D79C6', horn:'#6B5BA8', eye:'#F6F1E3', cape:'#5B3FA0'}),
    blurb:'The Count steals sheep with negative numbers. 15 problems from every add and subtract skill.', btn:'Face Count Nega-Goat', foot:'90% or better chases him off. New problems every try.', win:'Count Nega-Goat flees the meadow! 🎉', hurt:'The Count is wobbling. Fix the misses.', lose:'The Count laughs. Practice and come back.',
-   rare:{name:'Midnight', wool:'midnight', face:'char', trait:'Brave', line:'A starlit lamb who followed the Count out of the dark.'}, build:() => MODES.c.boss()},
+   rare:{sex:'ram', name:'Midnight', wool:'midnight', face:'char', trait:'Brave', line:'A starlit lamb who followed the Count out of the dark.'}, build:() => MODES.c.boss()},
   {key:'m', mode:'m', tag:'Multiplying & dividing', name:'Sheepdog Sarge',
    art:dogSVG(),
    blurb:'Sarge runs the toughest drills in the valley. Signs, groups, fractions and decimals.', btn:'Face Sheepdog Sarge', foot:'90% or better earns his salute. New problems every try.', win:'Sarge salutes you. Dismissed! 🎖️', hurt:'Sarge wants ten more push-ups. Fix the misses.', lose:'Sarge says: drop and review.',
-   rare:{name:'Sunny', wool:'gold', face:'brown', trait:'Bouncy', line:'Sarge’s favorite recruit, shiny as a medal.'}, build:() => MODES.m.boss()},
+   rare:{sex:'ram', name:'Sunny', wool:'gold', face:'brown', trait:'Bouncy', line:'Sarge’s favorite recruit, shiny as a medal.'}, build:() => MODES.m.boss()},
   {key:'d', mode:'d', tag:'Dividing & decimals', name:'Billy the Repeater',
    art:goatSVG({name:'Billy the Repeater', coat:'#2F6B3D', trim:'#C9E2B5', fur:'#E8E2CF', snout:'#F6F1E3', beard:'#BDB59A', horn:'#7656B0', eye:'#F6F1E3', spiral:true, loop:true, glow:'#9ED66A'}),
    blurb:'Billy says the same thing again and again and again. 15 problems on unknown factors, decimals and repeating decimals.', btn:'Face Billy the Repeater', foot:'90% or better breaks his loop. New problems every try.', win:'Billy stopped repeating himself! 🎉', hurt:'Billy is dizzy. Fix the misses.', lose:'Billy loops on. Review and retry.',
-   rare:{name:'Sage', wool:'sage', face:'plum', trait:'Curious', line:'A calm lamb who never repeats a mistake twice.'}, build:() => MODES.d.boss()},
+   rare:{sex:'ewe', name:'Sage', wool:'sage', face:'plum', trait:'Curious', line:'A calm lamb who never repeats a mistake twice.'}, build:() => MODES.d.boss()},
   {key:'f', final:true, tag:'FINAL BOSS · every topic', name:'Neon Wizard G.O.A.T.',
    art:goatSVG({name:'Neon Wizard G.O.A.T.', coat:'#4A2F8A', trim:'#9ED66A', fur:'#DCD3F5', snout:'#F0EBFB', beard:'#9ED66A', horn:'#B9F06A', eye:'#C9F26B', hat:'#5B3FA0', band:'#9ED66A', glow:'#B9F06A', staff:true}),
    blurb:'The greatest enemy of sheep. 18 problems mixing add and subtract, multiply and divide, and decimals. Bring everything you have.', btn:'Face the Neon Wizard', foot:'90% or better ends his spell. New problems every try.', win:'The Neon Wizard G.O.A.T. is defeated! The meadow is safe! 🌟', hurt:'The wizard is flickering. Fix the misses.', lose:'The wizard’s spell holds. Practice and return.',
-   rare:{name:'Glow', wool:'glow', face:'plum', trait:'Silly', line:'A lamb that glows in the dark, freed from the wizard’s staff.'},
+   rare:{sex:'ewe', name:'Glow', wool:'glow', face:'plum', trait:'Silly', line:'A lamb that glows in the dark, freed from the wizard’s staff.'},
    build:() => shuffle([...shuffle(MODES.c.boss()).slice(0,6), ...shuffle(MODES.m.boss()).slice(0,6), ...shuffle(MODES.d.boss()).slice(0,6)])}
 ];
 const bossByKey = k => BOSSES.find(b => b.key === k);

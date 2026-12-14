@@ -50,6 +50,10 @@ const BOSSES = [
    rare:{sex:'ewe', name:'Glow', wool:'glow', face:'plum', trait:'Silly', line:'A lamb that glows in the dark, freed from the wizard’s staff.'},
    build:() => shuffle([...shuffle(MODES.c.boss()).slice(0,6), ...shuffle(MODES.m.boss()).slice(0,6), ...shuffle(MODES.d.boss()).slice(0,6)])}
 ];
+BOSSES.splice(3, 0, {key:'e', mode:'e', subj:'sci', tag:'Energy & transformations', name:'Professor Billy Bunsen',
+   art:goatSVG({name:'Professor Billy Bunsen', coat:'#F1F1EC', trim:'#E58A2B', fur:'#E8DDC8', snout:'#F6F1E3', beard:'#B8AD92', horn:'#7A6A50', eye:'#F6F1E3', staff:true, glow:'#F4A340', cape:'#E9EEF2'}),
+   blurb:'The professor turns every energy into trouble. 15 problems on kinetic and potential energy, forms of energy, energy changes and graphs.', btn:'Face Professor Bunsen', foot:'90% or better shuts down his lab. New problems every try.', win:'Professor Bunsen’s lab goes dark! 🎉', hurt:'The professor’s beakers are bubbling over. Fix the misses.', lose:'Boom! Review the energy and retry.',
+   rare:{sex:'ewe', name:'Ember', wool:'ember', face:'tan', trait:'Bouncy', line:'A warm, glowing lamb rescued from the professor’s lab.'}, build:() => MODES.e.boss()});
 const bossByKey = k => BOSSES.find(b => b.key === k);
 const oneSeg = (n, cls) => `<div class="hpseg ${cls || ''}" aria-hidden="true">${Array.from({length:n}, () => '<i></i>').join('')}</div>`;
 
@@ -58,7 +62,7 @@ function battleStage(B, oks, pct){
   const hero = herdHero(), n = oks.length, heroHp = 5;
   const bossSeg = h('div',{html:oneSeg(n)}), heroSeg = h('div',{html:oneSeg(heroHp,'me')});
   const bsEl = h('div',{class:'bs',html:B.art}), hsEl = h('div',{class:'bs',style:'max-width:110px',html:sheepSVG(hero)}), fxt = h('div',{class:'fxt'},'Battle!');
-  const stage = h('div',{class:'stage','aria-label':'Battle replay'}, fxt, h('div',{}, hsEl), h('div',{}, bsEl));
+  const stage = h('div',{class:'stage battle','aria-label':'Battle replay'}, fxt, h('div',{}, hsEl), h('div',{}, bsEl));
   const wrap = h('div',{class:'col'}, stage, h('div',{class:'grid2'}, h('div',{}, h('div',{class:'lbl'},'Your sheep'), heroSeg), h('div',{}, h('div',{class:'lbl'}, B.name), bossSeg)));
   let k = 0, hits = 0, miss = 0;
   const step = () => {
@@ -95,7 +99,7 @@ VIEWS.boss = v => {
     window.scrollTo(0,0);
   };
   v.append(h('div',{class:'card pad row sp',style:'flex-wrap:nowrap'}, h('div',{}, h('b',{style:'font:600 17px var(--fd)'}, 'Boss battles'), h('div',{class:'hint'}, 'Goats want your sheep. Win 90% to beat a boss.')), h('span',{style:'font-size:30px'}, '🐐')));
-  BOSSES.forEach(B => { const st = bossStat(B.key), won = S.fl && S.fl.bossWon && S.fl.bossWon[B.key];
+  BOSSES.filter(B => (B.subj || 'math') === (S.subject || 'math')).forEach(B => { const st = bossStat(B.key), won = S.fl && S.fl.bossWon && S.fl.bossWon[B.key];
     v.append(h('button',{class:'card bosscard' + (B.final ? ' final' : ''),onclick:() => detail(B)}, h('div',{class:'bart',html:B.art}),
       h('div',{style:'min-width:0'}, h('div',{class:'tag'}, B.tag), h('div',{style:'font:600 18px var(--fd);margin-top:3px'}, B.name), h('div',{class:'hint'}, st.runs ? `Best ${st.best}% · ${st.runs} ${st.runs === 1 ? 'try' : 'tries'}${won ? ' · 🏅' : ''}` : 'Not fought yet'))));
   });

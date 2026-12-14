@@ -1,16 +1,16 @@
 /* ---------- THE FLOCK: herd, endless meadow, rescue missions, daily care, subjects ---------- */
 const SUBJECTS = [
-  {id:'math', e:'🧮', n:'Adv Math 7', sub:'Fully built · 23 skills', units:null},
+  {id:'math', e:'🧮', n:'Adv Math 7', sub:'Fully built · 23 skills', built:true, units:null},
   {id:'ela', e:'📚', n:'Adv Language Arts 6', sub:'Shell ready', units:[['Reading','Main idea · Evidence · Vocabulary in context'],['Writing','Claims · Narrative · Revising'],['Language','Grammar · Punctuation · Word roots']], boss:'The Run-On Ram'},
-  {id:'sci', e:'🔬', n:'Adv Science 6', sub:'Shell ready', units:[['Investigate','Questions · Variables · Data'],['Explain','Models · Evidence · Cause and effect'],['Apply','Real-world problems · Vocabulary']], boss:'Professor Billy Bunsen'},
+  {id:'sci', e:'🔬', n:'Adv Science 6', sub:'Week 7 · Energy · 5 skills', built:true, units:[['Investigate','Questions · Variables · Data'],['Explain','Models · Evidence · Cause and effect'],['Apply','Real-world problems · Vocabulary']], boss:'Professor Billy Bunsen'},
   {id:'hist', e:'🗺️', n:'Adv Western Hemisphere 6', sub:'Shell ready', units:[['Places','Maps · Regions · Geography'],['People','Cultures · Events · Timelines'],['Ideas','Sources · Cause and effect · Debates']], boss:'The Map Marauder'},
   {id:'fr', e:'🧭', n:'Future Ready 6', sub:'Shell ready', units:[['Know yourself','Strengths · Goals · Habits'],['Explore','Careers · Money basics · Tech'],['Plan','Choices · Teamwork · Projects']], boss:'The Procrastinator'},
   {id:'pe', e:'🏃', n:'Physical Education 6', sub:'Shell ready', units:[['Move','Skills · Rules · Safety'],['Train','Fitness · Warm-ups · Tracking'],['Play','Teamwork · Strategy · Sportsmanship']], boss:'Coach Couch Goat'},
   {id:'wl', e:'🌎', n:'World Languages & Cultures', sub:'Shell ready', units:[['Words','Vocabulary · Phrases · Pronunciation'],['Grammar','Patterns · Questions · Tenses'],['Culture','Places · Traditions · Conversation']], boss:'Babble Billy'}
 ];
 const subjOf = id => SUBJECTS.find(s => s.id === id) || SUBJECTS[0];
-const SUBJ_SHELL = tab => (S.subject || 'math') !== 'math' && ['learn','guide','boss','games'].includes(tab);
-const kickText = () => (S.subject || 'math') === 'math' ? testLine() : `<b>${subjOf(S.subject).n}</b> · shell`;
+const SUBJ_SHELL = tab => !subjOf(S.subject).built && subjOf(S.subject).id !== 'math' && ['learn','guide','boss','games','puzzles'].includes(tab);
+const kickText = () => { const id = S.subject || 'math'; return id === 'math' ? testLine() : subjOf(id).built ? LAB.kick : `<b>${subjOf(id).n}</b> · shell`; };
 
 /* ---- state ---- */
 const pad2 = n => String(n).padStart(2, '0');
@@ -87,12 +87,13 @@ function subjectSheet(){
   }, true);
 }
 function applySubject(){
-  const s = subjOf(S.subject); $('#subj').innerHTML = `${s.e} ${s.n} <i>▾</i>`; $('#modebar').hidden = s.id !== 'math'; drawRing();
+  const s = subjOf(S.subject);
+  if (s.id === 'sci' && MODE !== 'e') setMode('e'); else if (s.id === 'math' && MODE === 'e') setMode(MODES[S.modeMath] ? S.modeMath : 'c'); $('#subj').innerHTML = `${s.e} ${s.n} <i>▾</i>`; $('#modebar').hidden = s.id !== 'math'; drawRing();
 }
 
 /* ---- subject shell: same structure, waiting for the class files ---- */
 VIEWS.shell = (v, tab) => {
-  const s = subjOf(S.subject), T = {learn:['Learn','Hands-on mini-labs, then Practice 5, then a rescue mission for each skill.'], guide:['Study guide','Every quiz and test, in order, graded against the key.'], boss:['Boss battles',`${s.boss}, plus a final boss for the whole class.`], games:['Games','Timed rushes, word match, step sorter and flash cards.']}[tab];
+  const s = subjOf(S.subject), T = {learn:['Learn','Hands-on mini-labs, then Practice 5, then a rescue mission for each skill.'], guide:['Study guide','Every quiz and test, in order, graded against the key.'], boss:['Boss battles',`${s.boss}, plus a final boss for the whole class.`], games:['Games','Timed rushes, word match, step sorter and flash cards.'], puzzles:['Puzzles','A daily connections, term guess, crossword and chain, built from this class.']}[tab];
   v.append(h('div',{class:'card pad col c'}, h('div',{style:'font-size:44px'}, s.e), h('h2',{style:'font-size:22px'}, `${s.n} · ${T[0]}`), h('div',{}, T[1]), h('div',{class:'tag',style:'align-self:center'}, 'Coming soon')));
   v.append(h('div',{class:'hint'},'This class has the same structure as Math. Add its class files and each skill gets a lab, practice, a rescue mission and a boss.'));
   s.units.forEach(([name, items], i) => v.append(h('div',{class:'card pad u-' + 'wxd'[i],style:'border-style:dashed'}, h('div',{class:'unit u-' + 'wxd'[i]}, h('h2',{}, `Unit ${i + 1} · ${name}`)), h('div',{class:'hint'}, items))));
@@ -240,7 +241,7 @@ function flockProgress(v){
   const f = S.fl, rescuedN = Object.keys(f.rescued).length;
   v.append(h('div',{class:'card pad col'}, h('div',{class:'row sp'}, h('b',{style:'font:600 18px var(--fd)'}, '🐑 Your herd'), h('button',{class:'chip',onclick:() => go('meadow')},'Visit')),
     h('div',{class:'grid2'}, h('div',{class:'card pad c'}, h('div',{class:'lbl'},'Sheep'), h('b',{style:'font:600 26px var(--fd)'}, String(f.sheep.length))), h('div',{class:'card pad c'}, h('div',{class:'lbl'},'Rescues'), h('b',{style:'font:600 26px var(--fd)'}, `${rescuedN}/${Object.keys(SK).length}`))),
-    h('div',{class:'hint'}, `🔥 ${f.streak}-day streak · 🌾 ${f.hay} hay · 🏅 ${Object.keys(f.bossWon).length}/4 rare sheep from bosses`)));
+    h('div',{class:'hint'}, `🔥 ${f.streak}-day streak · 🌾 ${f.hay} hay · 🏅 ${Object.keys(f.bossWon).length}/${BOSSES.length} rare sheep from bosses`)));
   const wr = WEAR.slice(1).map(([k, l, need, e]) => `<div class="${S.xp >= need ? '' : 'lk'}"><span class="e">${e}</span>${l}<small>${S.xp >= need ? 'Unlocked' : need + ' XP'}</small></div>`);
   const dc = DECOR.map(([need, e, l]) => `<div class="${S.xp >= need ? '' : 'lk'}"><span class="e">${e}</span>${l}<small>${S.xp >= need ? 'In meadow' : need + ' XP'}</small></div>`);
   v.append(h('div',{class:'card pad col'}, h('b',{style:'font:600 17px var(--fd)'}, '🎁 Rewards for your XP'), h('div',{class:'lbl'},'Wardrobe'), h('div',{class:'rgrid',html:wr.join('')}), h('div',{class:'lbl'},'Meadow decorations'), h('div',{class:'rgrid',html:dc.join('')})));

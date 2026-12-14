@@ -1,5 +1,5 @@
 /* ---------- SHEEP ART, WEARABLES, RESCUE SCENES (no pink anywhere) ---------- */
-const WOOL = {cream:'#F6F1E3', lav:'#E3DAF5', mint:'#DDEFD5', butter:'#F5ECBE', sky:'#DAEBF5', silver:'#E4E4E8', sage:'#BBD9A5', violet:'#A692DA', midnight:'#6A56A6', gold:'#F2D77A', glow:'#CBF26E'};
+const WOOL = {cream:'#F6F1E3', lav:'#E3DAF5', mint:'#DDEFD5', butter:'#F5ECBE', sky:'#DAEBF5', silver:'#E4E4E8', sage:'#BBD9A5', violet:'#A692DA', midnight:'#6A56A6', gold:'#F2D77A', glow:'#CBF26E', ember:'#F6B873'};
 const FACEC = {char:'#3F3A4D', brown:'#6A5445', tan:'#B99A76', plum:'#4B3A6E'};
 /* rams and ewes: rams have curled horns; about 1 in 3 are rams. Boss sheep carry an explicit .sex. */
 function sexOf(s){

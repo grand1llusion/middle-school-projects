@@ -24,7 +24,7 @@ const textBad = where => {
   const tw = d.createTreeWalker(d.querySelector('#view'), w.NodeFilter.SHOW_TEXT);
   for (let n; (n = tw.nextNode());){ const m = n.nodeValue.match(/\d[a-z]{2,}\b/); if (m && !/^\d(st|nd|rd|th)$/.test(m[0])) errs.push('GLUED TEXT in ' + where + ': ' + n.nodeValue.slice(0, 60)); }
 };
-ok(q$('#nav button').length === 6, 'six tabs'); console.log('kicker:', d.querySelector('#kick').textContent);
+ok(q$('#nav button').length === 7, 'seven tabs'); console.log('kicker:', d.querySelector('#kick').textContent);
 
 const typedFor = (v, est) => { if (est) return String(Math.round(v)); for (let dd = 1; dd <= 60; dd++){ const n = v * dd; if (Math.abs(n - Math.round(n)) < 1e-9){ const N0 = Math.round(Math.abs(n)), wh = Math.floor(N0 / dd), r = N0 % dd, sg = v < 0 ? '-' : ''; if (dd === 1) return sg + N0; if ([2,4,5,8,10,20,25,50,100].includes(dd)) return sg + String(Math.abs(v)); return sg + (wh ? `${wh} ${r}/${dd}` : `${r}/${dd}`); } } return String(v); };
 const typeStr = s => { for (const ch of s){ const label = ch === '-' ? '−' : ch === ' ' ? '␣' : ch; const k = q$('.pad4 button').find(x => x.textContent === label); if (!k) throw new Error('no key ' + label); click(k); } };
@@ -33,7 +33,8 @@ function answer(p, right){
   if (p.type === 'mc'){ const o = q$('.opt', v); click(o[right ? p.answer : (p.answer + 1) % o.length]); }
   else if (p.type === 'num'){ p.blanks.forEach((b,k) => { click(q$('.blank', v)[k]); typeStr(right ? typedFor(b.answer, !!b.tol) : String(Math.round(b.answer) + 9)); }); }
   else if (p.type === 'rows'){ const pk = q$('.pick', v); p.rows.forEach((r,k) => click(q$('button', pk[k])[right ? r.a : (r.a + 1) % r.opts.length])); }
-  else { const pk = q$('.pick button', v); (right ? p.correct : [p.choices.findIndex((_,i) => !p.correct.includes(i))]).forEach(i => click(pk[i])); }
+  else if (p.type === 'order'){ const seq = right ? p.items : p.items.slice().reverse(); seq.forEach(t => { const bt = q$('.pick button', v).find(x => x.textContent === t); if (!bt) throw new Error('order item missing ' + t); click(bt); }); }
+  else { const pk = q$('.pick button', v); (right ? p.correct : p.choices.map((_,i) => i).sort((x,y) => (p.correct.includes(x) ? 1 : 0) - (p.correct.includes(y) ? 1 : 0)).slice(0, p.pick || 1)).forEach(i => click(pk[i])); }
 }
 function play(items, right, label){
   for (const p of items){
@@ -49,7 +50,7 @@ const tot = items => items.reduce((s,p) => s + T.partMax(p), 0);
 
 const modeBtn = m => q$('#modebar button').find(b => b.dataset.m === m);
 function runMode(m, cfg){
-  click(modeBtn(m)); const C = T.cur(); ok(C.MODE === m && T.S.mode === m, 'mode switched to ' + m); ok(d.querySelector('#h1').textContent === cfg.h1, 'h1 ' + d.querySelector('#h1').textContent);
+  if (m === 'e'){ click(d.querySelector('#subj')); click(btnS('🔬')); advance(50); } else click(modeBtn(m)); const C = T.cur(); ok(C.MODE === m && T.S.mode === m, 'mode switched to ' + m); ok(d.querySelector('#h1').textContent === cfg.h1, 'h1 ' + d.querySelector('#h1').textContent);
   console.log(`--- mode ${m}: ${d.querySelector('#h1').textContent} | ${d.querySelector('#kick').textContent}`);
   /* Learn: every lab, every control, then Practice 5 */
   click(nav(0)); const heads = () => q$('.tp > button'); ok(heads().length === C.SKILLS.length, m + ' skills ' + heads().length);
@@ -66,8 +67,8 @@ function runMode(m, cfg){
   cfg.labChecks(heads);
   /* Study guide: everything perfect, then part 1 wrong */
   click(nav(1)); ok(q$('#view .mrow').length === C.PARTS.length, m + ' parts'); click(btnS('Do all ' + C.GUIDE.length));
-  { const sc = play(C.GUIDE, true, m + ' guide all'); ok(sc === cfg.guide, m + ' guide perfect ' + sc); console.log('study guide perfect run:', sc); }
-  click(btn('All parts')); ok(d.querySelector('#view').textContent.includes(cfg.guide), m + ' last score shown');
+  { const sc = play(C.GUIDE, true, m + ' guide all'); const GT = cfg.guide || (tot(C.GUIDE) + '/' + tot(C.GUIDE)); ok(sc === GT, m + ' guide perfect ' + sc); console.log('study guide perfect run:', sc); }
+  click(btn('All parts')); ok(d.querySelector('#view').textContent.includes(cfg.guide || (tot(C.GUIDE) + '/' + tot(C.GUIDE))), m + ' last score shown');
   click(q$('#view .mrow')[0]); { const sc = play(w.__last, false, m + ' guide part1 wrong'); console.log('part 1 all-wrong:', sc); ok(/^0\//.test(sc), m + ' wrong part scores 0'); }
   click(btn('← Study guide'));
   /* Boss: perfect then wrong */
@@ -98,7 +99,7 @@ function runMode(m, cfg){
   }
   textBad(m + ' games menu'); console.log('bests', JSON.stringify(T.S.hs));
   /* Progress */
-  click(nav(5)); ok(q$('.chk').length === C.READY.length, 'checklist'); q$('.chk').forEach(click); ok(new RegExp(C.READY.length + ' of ' + C.READY.length).test(d.querySelector('#view').textContent), 'checklist count'); ok(q$('#view .mrow').length === C.SKILLS.length, m + ' skill rows');
+  click(nav(6)); ok(q$('.chk').length === C.READY.length, 'checklist'); q$('.chk').forEach(click); ok(new RegExp(C.READY.length + ' of ' + C.READY.length).test(d.querySelector('#view').textContent), 'checklist count'); ok(q$('#view .mrow').length === C.SKILLS.length, m + ' skill rows');
   click(btnS('Practice next')); advance(50); ok(q$('.tp .body').some(b => !b.hidden), 'practice-next opens lesson');
   textBad(m + ' progress');
 }
@@ -118,8 +119,61 @@ runMode('d', {h1:'Flock Quest', guide:'58/58', boss:'Face Billy the Repeater', b
   click(nav(0)); click(heads()[0]); { const body = heads()[0].nextSibling; click(q$('.chip', body).find(c => c.textContent === '−90 ÷ 0')); ok(/undefined/.test(body.textContent), 'undefined division'); }
   click(heads()[2]); { const body = heads()[2].nextSibling; for (let k = 0; k < 8; k++){ const b = q$('.btn', body).find(x => /Next digit/.test(x.textContent)); if (b && !b.disabled) click(b); } ok(/loop/.test(body.textContent), 'L23 3/11 loops: ' + body.textContent.slice(0, 120)); }
 }});
-ok(T.S.boss.c.runs === 2 && T.S.boss.m.runs === 2 && T.S.boss.d.runs === 2, 'boss stats kept apart ' + JSON.stringify(T.S.boss));
-ok(['c','m','d'].every(k => T.S.fl.bossWon[k]), 'three rare sheep: ' + JSON.stringify(T.S.fl.bossWon));
+runMode('e', {h1:'Flock Quest', guide:null, boss:'Face Professor Bunsen', bossName:'Professor Billy Bunsen', labChecks: heads => {
+  click(nav(0)); click(heads()[0]); { const body = heads()[0].nextSibling; ok(/Potential|Kinetic/.test(body.textContent), 'kinetic/potential lab ' + body.textContent.slice(0,120)); }
+}});
+
+/* ---------- daily puzzles (science) ---------- */
+{
+  const PZ = T.PZ, pack = PZ.PZ_PACKS.sci, today = (() => { const x = new Date(); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); })();
+  /* data checks */
+  pack.conn.forEach((g, i) => { const all = g.groups.flatMap(x => x[1]); ok(g.groups.length === 4 && g.groups.every(x => x[1].length === 4) && new Set(all.map(t => t.toLowerCase())).size === 16, 'connections grid ' + i + ' has 16 unique tiles'); });
+  PZ.PZ_WORD.forEach(([wd, cl]) => ok(/^[A-Z]{3,9}$/.test(wd) && cl.length > 5, 'word ' + wd)); ok(new Set(PZ.PZ_WORD.map(x => x[0])).size === PZ.PZ_WORD.length, 'term guess words unique');
+  PZ.PZ_XW.forEach((X, i) => { const B = PZ.buildXW(X), at = (r, c) => B.cells[r + ',' + c]; const runs = [];
+    for (let r = 0; r < B.R; r++){ let c = 0; while (c < B.C){ if (at(r, c)){ let e = c; while (at(r, e + 1)) e++; if (e > c) runs.push(['A', r, c, e - c + 1]); c = e + 1; } else c++; } }
+    for (let c = 0; c < B.C; c++){ let r = 0; while (r < B.R){ if (at(r, c)){ let e = r; while (at(e + 1, c)) e++; if (e > r) runs.push(['D', r, c, e - r + 1]); r = e + 1; } else r++; } }
+    ok(runs.length === X.length && runs.every(([dd, r, c, n]) => X.some(wd => wd[3] === dd && wd[1] === r && wd[2] === c && wd[0].length === n)), 'crossword ' + i + ' every run is a placed word: ' + JSON.stringify(runs));
+    X.forEach(([wd]) => ok(!!PZ.XW_CLUE[wd], 'clue for ' + wd)); B.words.forEach(wd => ok(typeof wd.n === 'number', 'numbered ' + wd.w)); });
+  PZ.PZ_CHAIN.forEach((c, i) => { ok(c.n.every(nd => PZ.FORMS[nd[2]]) && c.hide.every(k => k >= 0 && k < c.n.length) && c.notes.length === c.n.length - 1, 'chain ' + i); });
+  /* the tab */
+  click(nav(5)); const cards = () => q$('[data-pz]'); ok(cards().length === 4, 'four puzzle cards'); ok(/Week 7/.test(d.querySelector('#view').textContent), 'pack name shown'); textBad('puzzles home');
+  const xp0 = T.S.xp, tick = () => advance(100), keyEv = k => d.dispatchEvent(new w.KeyboardEvent('keydown', {key:k, bubbles:true})), typeWord = wd => [...wd].forEach(ch => keyEv(ch.toLowerCase()));
+  const solved = () => /Solved!/.test(d.querySelector('#view').textContent);
+  /* connections: one-away, then everything */
+  click(cards().find(c => c.dataset.pz === 'conn')); { const P = PZ.pzPick(pack, 'conn', today), tile = t => q$('.cn-t').find(x => x.textContent === t), g = P.groups;
+    ok(q$('.cn-t').length === 16, '16 tiles'); [g[0][1][0], g[0][1][1], g[0][1][2], g[1][1][0]].forEach(t => click(tile(t))); click(btn('Submit')); ok(/●●●○/.test(d.querySelector('.lives').textContent), 'a mistake costs a life'); ok(q$('.cn-t.sel').length === 0, 'selection cleared');
+    click(btn('Shuffle')); ok(q$('.cn-t').length === 16, 'shuffle keeps tiles');
+    g.forEach(gr => { gr[1].forEach(t => click(tile(t))); click(btn('Submit')); }); tick(); ok(solved(), 'connections solved'); textBad('connections done'); }
+  ok(T.S.pz.streak === 1 && T.S.xp >= xp0 + 20, 'first puzzle: streak 1, +20 XP ' + JSON.stringify(T.S.pz));
+  /* a lost connections game, then back */
+  click(btn('Play again')); { const P = PZ.pzPick(pack, 'conn', today), tile = t => q$('.cn-t').find(x => x.textContent === t), g = P.groups; for (let k = 0; k < 4; k++){ [g[0][1][0], g[1][1][0], g[2][1][0], g[3][1][0]].forEach(t => click(tile(t))); click(btn('Submit')); } tick(); ok(/Not this time/.test(d.querySelector('#view').textContent), 'lost connections shows answers'); ok(q$('.cn-row').length === 4, 'all four groups revealed'); }
+  click(btn('All puzzles')); ok(T.S.pz.streak === 1, 'streak counted once a day');
+  /* term guess with the physical keyboard */
+  click(cards().find(c => c.dataset.pz === 'word')); { const [wd] = PZ.pzPick(pack, 'word', today);
+    ok(q$('.wd-c').length === 6 * wd.length, 'wordle grid'); keyEv('Enter'); ok(/Need \d letters/.test(d.querySelector('#toast').textContent), 'short guess rejected');
+    typeWord('z'.repeat(wd.length)); keyEv('Enter'); ok(q$('.wd-c.x').length >= 1, 'a miss is greyed'); typeWord(wd); keyEv('Enter'); tick(); ok(solved(), 'term guess solved'); ok(q$('.wd-c.g').length >= wd.length, 'greens shown'); textBad('wordle'); }
+  click(btn('Play again')); { const [wd] = PZ.pzPick(pack, 'word', today); for (let k = 0; k < 6; k++){ typeWord('q'.repeat(wd.length)); keyEv('Enter'); } tick(); ok(/Not this time/.test(d.querySelector('#view').textContent) && d.querySelector('.big-out').textContent === wd, 'lost wordle reveals ' + wd); }
+  click(btn('All puzzles'));
+  /* crossword */
+  click(cards().find(c => c.dataset.pz === 'cross')); { const X = PZ.pzPick(pack, 'cross', today); ok(q$('.cw-c').length === new Set(X.flatMap(([wd, r, c, dd]) => [...wd].map((_, i) => dd === 'A' ? r + ',' + (c + i) : (r + i) + ',' + c))).size, 'crossword cells');
+    keyEv('Q'); keyEv('Backspace'); X.forEach(([wd]) => { click(q$('.cw-cl').find(b => b.dataset.w === wd)); typeWord(wd); }); tick(); ok(solved(), 'crossword solved'); textBad('crossword'); }
+  click(btn('Play again')); { const X = PZ.pzPick(pack, 'cross', today); click(btn('Hint (3 left)')); ok(/Hint \(2 left\)/.test(d.querySelector('#view').textContent), 'hint used'); typeWord('zz'); click(btn('Check')); ok(q$('.cw-c.bad').length >= 1, 'wrong letters flagged'); }
+  click(btn('← Puzzles'));
+  /* energy chain */
+  click(cards().find(c => c.dataset.pz === 'chain')); { const C0 = PZ.pzPick(pack, 'chain', today);
+    C0.hide.forEach(i => { click(q$('.ch-slot').find(b => b.dataset.i == i)); click(q$('.ch-p').find(b => b.dataset.f === (C0.n[i][2] === 'mechanical' ? 'sound' : 'mechanical'))); }); click(btn('Check')); ok(q$('.ch-slot.bad').length >= 1 || q$('.ch-slot.good').length >= 1, 'first check marks slots'); 
+    C0.hide.forEach(i => { const sl = q$('.ch-slot').find(b => b.dataset.i == i); if (!sl.classList.contains('good')){ click(sl); click(q$('.ch-p').find(b => b.dataset.f === C0.n[i][2])); } }); click(btn('Check')); tick(); ok(solved(), 'chain solved'); ok(C0.notes.every(n => d.querySelector('#view').textContent.includes(n.slice(0, 20))), 'chain notes revealed'); textBad('chain'); }
+  click(btn('All puzzles')); ok(/4\/4/.test(d.querySelector('#view').textContent), 'four of four today');
+  /* replay shelf: yesterday's puzzle gives the smaller reward and no streak change */
+  { const xpB = T.S.xp, stB = T.S.pz.streak; click(q$('.seg button')[1]); click(cards().find(c => c.dataset.pz === 'word')); const y = new Date(); y.setDate(y.getDate() - 1); const ds = y.getFullYear() + '-' + String(y.getMonth() + 1).padStart(2, '0') + '-' + String(y.getDate()).padStart(2, '0'); const [wd] = PZ.pzPick(pack, 'word', ds); typeWord(wd); keyEv('Enter'); tick(); ok(solved(), 'replay solved'); ok(T.S.xp === xpB + 8 && T.S.pz.streak === stB, 'replay +8 XP, streak unchanged ' + (T.S.xp - xpB)); }
+  textBad('puzzles replay'); click(nav(5));
+  /* a missed day breaks the streak */
+  T.S.pz.last = '2000-01-01'; T.S.pz.done = {}; click(nav(5)); click(cards().find(c => c.dataset.pz === 'word')); { const [wd] = PZ.pzPick(pack, 'word', today); typeWord(wd); keyEv('Enter'); tick(); ok(T.S.pz.streak === 1, 'streak restarts after a gap'); }
+  /* math has no pack yet: a friendly card */
+  click(d.querySelector('#subj')); click(btnS('🧮')); advance(50); click(nav(5)); ok(/coming/.test(d.querySelector('#view').textContent) && btnS('🔬 Switch'), 'math puzzles placeholder'); click(btnS('🔬 Switch')); advance(50); ok(cards().length === 4 && T.cur().MODE === 'e', 'switch to science puzzles'); console.log('puzzles ok · streak', T.S.pz.streak, 'best', T.S.pz.best, 'days done', Object.keys(T.S.pz.done).length); }
+click(d.querySelector('#subj')); click(btnS('🧮')); advance(50); ok(T.cur().MODE !== 'e' && !d.querySelector('#modebar').hidden, 'back to math from science');
+ok(T.S.boss.e.runs === 2 && T.S.boss.c.runs === 2 && T.S.boss.m.runs === 2 && T.S.boss.d.runs === 2, 'boss stats kept apart ' + JSON.stringify(T.S.boss));
+ok(['c','m','d','e'].every(k => T.S.fl.bossWon[k]), 'three rare sheep: ' + JSON.stringify(T.S.fl.bossWon));
 /* final boss */
 click(nav(2)); click(q$('#view .bosscard').find(c => c.textContent.includes('Neon Wizard'))); click(btnS('Face the Neon')); { const it = w.__last; ok(it.length === 18, 'final boss 18'); const sc = play(it, true, 'final'); ok(sc === tot(it) + '/' + tot(it), 'final perfect ' + sc); }
 advance(800); if (!d.querySelector('#sheet').hidden) click(btn('Welcome to the herd')); ok(T.S.fl.bossWon.f, 'final rare sheep');
@@ -140,6 +194,6 @@ click(d.querySelector('#subj')); ok(!d.querySelector('#sheet').hidden, 'subject 
 textBad('shell'); click(d.querySelector('#subj')); click(btnS('🧮')); ok(!d.querySelector('#modebar').hidden, 'back to math');
 /* daily care: a new day */
 T.S.fl.day = '2000-01-01'; const hayB = T.S.fl.hay; T.__dc(); ok(T.S.fl.hay > hayB || T.S.fl.hay === 30, 'new day gives hay');
-click(nav(5)); ok(!!d.querySelector('.rgrid'), 'rewards grid'); textBad('progress'); const rs = btn('Reset my progress') ; click(rs); click(rs); ok(T.S.xp === 0 && T.S.fl.sheep.length === 1 && !T.S.fl.sheep[0].name, 'reset gives a fresh herd');
+click(nav(6)); ok(!!d.querySelector('.rgrid'), 'rewards grid'); textBad('progress'); const rs = btn('Reset my progress') ; click(rs); click(rs); ok(T.S.xp === 0 && T.S.fl.sheep.length === 1 && !T.S.fl.sheep[0].name, 'reset gives a fresh herd');
 console.log(errs.length ? errs.join('\n') : 'NO ERRORS');
 process.exit(0);

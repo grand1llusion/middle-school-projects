@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="6th grade · Adv Math 7 · Rescue the flock">
+<meta name="description" content="Flock Quest: math and science rescue missions, boss battles and daily puzzles">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -20,6 +20,7 @@
 :root{
   --bg:#E7EFE2; --hill1:#D3E3C7; --hill2:#C5D9B8; --surf:#F8FBF5; --chrome:#D8E7CE; --soft:#DCEAD1; --ink:#1F2D22; --mut:#5B6E5D; --line:#CEDCC5; --on:#FFFFFF;
   --w:#4B8A3C; --wt:#E0EED6; --x:#2E7F68; --xt:#D5EBE2; --d:#7656B0; --dt:#E9E1F5;
+  --q1:#F1E39C; --q2:#BFDDA8; --q3:#A9CBE8; --q4:#CDB8EA; --qk:#1F2D22;
   --pos:#3F7F45; --post:#DCEBD6; --neg:#7656B0; --negt:#E9E1F5;
   --hl:#F1E39C; --hlk:#1F2D22; --cta:#A8C995; --ctak:#1F2D22;
   --ok:#2C7A4B; --okt:#D8EED4; --no:#A8503B; --not:#F4E4D6; --shadow:rgba(31,45,34,.07);
@@ -28,12 +29,14 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#111914; --hill1:#17221A; --hill2:#1C2B20; --surf:#18231B; --chrome:#1D2B21; --soft:#21321F; --ink:#E2ECDF; --mut:#9BAF9C; --line:#2B3B2F; --on:#111914;
   --w:#9DD18A; --wt:#24361F; --x:#7DC9B0; --xt:#173531; --d:#BBA0EA; --dt:#2E2547;
+  --q1:#8A7D2E; --q2:#4F7A3E; --q3:#3F6C94; --q4:#6F559C; --qk:#F4F7F1;
   --pos:#8FD08F; --post:#1F3321; --neg:#BBA0EA; --negt:#2E2547;
   --hl:#D8C870; --hlk:#1F2D22; --cta:#88AE76; --ctak:#111914;
   --ok:#6CCB8E; --okt:#173A26; --no:#EBA181; --not:#47281E; --shadow:rgba(0,0,0,.25); color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#111914; --hill1:#17221A; --hill2:#1C2B20; --surf:#18231B; --chrome:#1D2B21; --soft:#21321F; --ink:#E2ECDF; --mut:#9BAF9C; --line:#2B3B2F; --on:#111914;
   --w:#9DD18A; --wt:#24361F; --x:#7DC9B0; --xt:#173531; --d:#BBA0EA; --dt:#2E2547;
+  --q1:#8A7D2E; --q2:#4F7A3E; --q3:#3F6C94; --q4:#6F559C; --qk:#F4F7F1;
   --pos:#8FD08F; --post:#1F3321; --neg:#BBA0EA; --negt:#2E2547;
   --hl:#D8C870; --hlk:#1F2D22; --cta:#88AE76; --ctak:#111914;
   --ok:#6CCB8E; --okt:#173A26; --no:#EBA181; --not:#47281E; --shadow:rgba(0,0,0,.25); color-scheme:dark}
@@ -88,7 +91,7 @@ svg text{font-family:var(--fb)}
 .seg button{flex:1 1 0;min-height:38px;padding:0 6px;border:0;border-radius:10px;background:transparent;font-weight:700;color:var(--mut);font-size:14px}
 .seg button.on{background:var(--surf);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18)}
 
-nav{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(6,1fr);background:var(--chrome);border-radius:20px 20px 0 0;border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px))}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(7,1fr);background:var(--chrome);border-radius:20px 20px 0 0;border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px))}
 nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:50px;border:0;background:none;border-radius:12px;font-size:11px;font-weight:700;color:var(--mut)}
 nav button svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 nav button.on{color:var(--ink);background:var(--surf)}
@@ -263,7 +266,7 @@ nav button svg{width:22px;height:22px}
 .bosscard .bart{width:84px;flex:none}
 .card.final,.bosscard.final{border:2px solid var(--d);background:linear-gradient(180deg,var(--dt),var(--surf) 70%)}
 .hpbar{height:14px}
-.stage{position:relative;display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:6px;min-height:150px;padding:8px;border-radius:16px;background:linear-gradient(180deg,var(--sky1),var(--sky2) 62%,var(--gr1) 62%);overflow:hidden}
+.stage.battle{position:relative;display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:6px;min-height:150px;padding:8px;border-radius:16px;background:linear-gradient(180deg,var(--sky1),var(--sky2) 62%,var(--gr1) 62%);overflow:hidden}
 .stage .bs{width:100%;max-width:130px;margin-inline:auto}
 .stage .hit{animation:hit .5s}.stage .lunge{animation:lunge .5s}
 @keyframes hit{0%,100%{transform:translateX(0)}20%{transform:translateX(9px) rotate(3deg)}50%{transform:translateX(-7px) rotate(-3deg)}}
@@ -277,6 +280,45 @@ nav button svg{width:22px;height:22px}
 .ldiv{font:600 20px/1.5 'Lexend',monospace;background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:10px;white-space:pre-wrap;overflow-x:auto}
 .grid10{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;max-width:230px;margin-inline:auto}
 .grid10 i{aspect-ratio:1;border-radius:2px;background:var(--bg);border:1px solid var(--line)}.grid10 i.on{background:var(--w);border-color:var(--w)}
+
+/* puzzles */
+.lives{letter-spacing:3px;font-weight:700;color:var(--no)}
+.cn-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.cn-t{min-height:62px;padding:4px;border:2px solid transparent;border-radius:12px;background:var(--surf);border-color:var(--line);font:700 12.5px/1.15 var(--fb);color:var(--ink);overflow-wrap:anywhere;hyphens:auto}
+.cn-t.sel{background:var(--ink);color:var(--on);border-color:var(--ink)}
+.cn-row{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:9px 8px;border-radius:12px;color:var(--qk);font-size:13px}
+.cn-row b{font:700 14px var(--fd);text-transform:uppercase;letter-spacing:.04em}
+.cn-row.c0{background:var(--q1)}.cn-row.c1{background:var(--q2)}.cn-row.c2{background:var(--q3)}.cn-row.c3{background:var(--q4)}
+.wd-grid{display:grid;gap:5px;width:100%}
+.wd-c{aspect-ratio:1/.92;display:grid;place-items:center;border:2px solid var(--line);border-radius:8px;background:var(--surf);font:700 clamp(15px,5vw,24px) var(--fd);text-transform:uppercase}
+.wd-c.fill{border-color:var(--ink)}
+.wd-c.g{background:var(--ok);border-color:var(--ok);color:#fff}.wd-c.y{background:#B58B1E;border-color:#B58B1E;color:#fff}.wd-c.x{background:var(--mut);border-color:var(--mut);color:var(--on)}
+.kb{display:flex;flex-direction:column;gap:6px;align-items:center}.kbr{display:flex;gap:4px;justify-content:center;width:100%}
+.k{flex:1 1 0;max-width:36px;min-height:42px;padding:0;border:0;border-radius:8px;background:var(--soft);color:var(--ink);font:700 15px var(--fb)}
+.k.wide{flex:1.6 1 0;max-width:56px;font-size:13px}
+.k.g{background:var(--ok);color:#fff}.k.y{background:#B58B1E;color:#fff}.k.x{background:var(--mut);color:var(--on);opacity:.7}
+.big-out{font:700 26px var(--fd);letter-spacing:.14em}
+.cw-clue{padding:10px 12px;border-radius:12px;background:var(--hl);color:var(--hlk);font-weight:700;font-size:14px;min-height:44px}
+.cw-grid{display:grid;gap:2px;width:100%}
+.cw-b{aspect-ratio:1}
+.cw-c{position:relative;aspect-ratio:1;padding:0;border:1.5px solid var(--ink);border-radius:4px;background:var(--surf);color:var(--ink);font:700 clamp(15px,5vw,22px) var(--fd);display:grid;place-items:center}
+.cw-c i{position:absolute;left:2px;top:0;font:700 9px var(--fb);font-style:normal;color:var(--mut)}
+.cw-c.in{background:var(--wt)}.cw-c.on{background:var(--hl);color:var(--hlk)}.cw-c.bad{background:var(--not);color:var(--no)}
+.cw-lists{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cw-cl{text-align:left;border:0;background:none;padding:4px 2px;font-size:13px;line-height:1.25;border-radius:6px}.cw-cl.on{background:var(--wt)}
+.ch-row{display:grid;grid-template-columns:34px 1fr auto;gap:8px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--surf);border:1px solid var(--line)}
+.ch-row .em{font-size:24px;text-align:center}.ch-row .lab{font-weight:700;font-size:14px}
+.ch-fix{padding:6px 10px;border-radius:999px;background:var(--bg);font-weight:700;font-size:13px;white-space:nowrap}
+.ch-slot{min-height:40px;padding:4px 10px;border-radius:999px;border:2px dashed var(--mut);background:var(--bg);color:var(--ink);font-weight:700;font-size:13px;white-space:nowrap}
+.ch-slot.act{border-style:solid;border-color:var(--ink);background:var(--hl);color:var(--hlk)}.ch-slot.good{border-style:solid;border-color:var(--ok);background:var(--okt)}.ch-slot.bad{border-style:solid;border-color:var(--no);background:var(--not)}
+.ch-arrow{text-align:center;color:var(--mut);font-weight:700;line-height:1.1}.ch-arrow small{display:block;font-size:12px;font-weight:400;margin-top:2px}
+.ch-pal{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ch-p{min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--surf);font-weight:700;font-size:13px;color:var(--ink)}
+.ch-p:disabled{opacity:.5}
+/* energy badges in the Learn lab */
+.ech{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px}
+.eb{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;background:var(--at,var(--wt));font-weight:700;font-size:13px}
+.ar{color:var(--mut);font-weight:700}
 </style>
 <style>
 /* hosted, full-screen app extras */
@@ -362,7 +404,8 @@ function testLine(){
 }
 
 const lvl = () => Math.floor(S.xp / 100) + 1;
-const overall = () => { const ids = Object.keys(SK); return Math.round(ids.reduce((s,id) => s + mast(id), 0) / ids.length); };
+const subjOfSkill = id => +id >= 100 ? 'sci' : 'math';
+const overall = () => { const ids = Object.keys(SK).filter(id => subjOfSkill(id) === (S.subject || 'math')); if (!ids.length) return 0; return Math.round(ids.reduce((s,id) => s + mast(id), 0) / ids.length); };
 function drawRing(){
   const p = overall(), C = 2*Math.PI*17;
   $('#ring').innerHTML = `<svg viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="17" fill="none" stroke="var(--line)" stroke-width="5"/><circle cx="21" cy="21" r="17" fill="none" stroke="var(--w)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p/100)}"/></svg><b>${p}%</b>`;
@@ -372,10 +415,10 @@ function drawRing(){
   $('#h1').textContent = 'Flock Quest';
 }
 const bossStat = (k) => { S.boss = S.boss || {c:{best:S.best || 0, runs:S.bossRuns || 0}, m:{best:0, runs:0}}; k = k || MODE; return S.boss[k] || (S.boss[k] = {best:0, runs:0}); };
-const chk = () => MODE === 'c' ? (S.chk = S.chk || {}) : MODE === 'm' ? (S.chkM = S.chkM || {}) : (S.chkD = S.chkD || {});
+const chk = () => MODE === 'c' ? (S.chk = S.chk || {}) : MODE === 'm' ? (S.chkM = S.chkM || {}) : MODE === 'e' ? (S.chkE = S.chkE || {}) : (S.chkD = S.chkD || {});
 const gpKey = k => MODE === 'c' ? k : MODE + ':' + k;
 function setMode(m){
-  const M = MODES[m] ? m : 'c', X = MODES[M]; MODE = M; S.mode = M;
+  const M = MODES[m] ? m : 'c', X = MODES[M]; MODE = M; S.mode = M; if (M !== 'e') S.modeMath = M;
   ({units:UNITS, skills:SKILLS, guide:GUIDE, parts:PARTS, lab:LAB, cards:CARDS, games:GAMES, short:SHORT, steps:STEPS, ready:READY, boss:buildBoss} = X);
   document.documentElement.dataset.mode = M;
   document.querySelectorAll('#modebar button').forEach(b => { const on = b.dataset.m === M; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
@@ -395,9 +438,10 @@ const ICONS = {
   guide:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>',
   boss:'<path d="M6 3v18M6 4h11l-2 4 2 4H6"/>',
   games:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><path d="M16.5 13v7M13 16.5h7"/>',
+  puzzles:'<path d="M9 4h6v4a2 2 0 1 0 0 4v4h-4a2 2 0 1 1-4 0H3V10h4a2 2 0 1 0 2-6z" transform="translate(1 1) scale(.92)"/>',
   me:'<path d="M5 19V11M12 19V5M19 19v-5"/>'
 };
-const TABS = [['learn','Learn'],['guide','Study'],['boss','Boss'],['meadow','Meadow'],['games','Games'],['me','Progress']];
+const TABS = [['learn','Learn'],['guide','Study'],['boss','Boss'],['meadow','Meadow'],['games','Games'],['puzzles','Puzzles'],['me','Progress']];
 const VIEWS = {};
 let cleanup = null;
 function go(tab){
@@ -640,6 +684,183 @@ const CARDS_D = [
   [23,'3/11 in bar notation',`0.<span class="ol">27</span>`],
   [23,'17/15 in bar notation',`1.1<span class="ol">3</span>`],
   [23,'Every rational number is…','Either a <b>terminating</b> or a <b>repeating</b> decimal.']
+];
+
+/* ---------- TOPIC E · SCIENCE · ENERGY AND TRANSFORMATIONS (Week 7: Types of Energy, starters Tue/Wed/Thu) ---------- */
+const UNITS_E = { w:'Kinetic & Potential', x:'Forms & Facts', d:'Changes & Graphs' };
+const SKILLS_E = [
+  [101,'w','Kinetic or Potential','🎢'],
+  [102,'x','Name That Form','💡'],
+  [103,'x','Energy Facts','🧠'],
+  [104,'d','Energy Changes','🔄'],
+  [105,'d','Read the Graph','📈']
+].map(([id,u,n,e]) => ({id,u,n,e}));
+addSkills(SKILLS_E);
+
+/* the forms from the Types of Energy slides. k: K = kinetic (moving), P = potential (stored), null = the slides do not say */
+const FORMS = {
+  mechanical:{n:'Mechanical', e:'⚽', k:'K', def:'Energy of large-scale motion. Basically, energy in motion.', ex:['a kicked soccer ball','a shot basketball'], src:'Anything big that moves.'},
+  sound:{n:'Sound', e:'🔊', k:'K', def:'Energy that sound carries. It cannot travel through a vacuum.', ex:['a plucked guitar string','yelling'], src:'Vibrations in air, water or solids.'},
+  thermal:{n:'Thermal (heat)', e:'🔥', k:'K', def:'Energy of moving particles. Particles move faster as the temperature goes up.', ex:['hot cocoa','a warm oven'], src:'The Sun, burning materials and electricity.'},
+  electrical:{n:'Electrical', e:'⚡', k:'K', def:'Energy of charge flowing in an electrical circuit.', ex:['current in a lamp cord','lightning'], src:'Batteries, solar energy, fuels and power stations.'},
+  radiant:{n:'Radiant (light)', e:'☀️', k:'K', def:'Energy carried by electromagnetic waves, like light. Also called solar energy.', ex:['sunlight','a flashlight beam'], src:'The Sun. Most energy we use on Earth was once solar energy.'},
+  nuclear:{n:'Nuclear', e:'☢️', k:'P', def:'Energy stored in the nucleus of an atom. It is released when atoms are broken apart or combined.', ex:['the Sun’s core','a nuclear power plant'], src:'The Sun and nuclear reactions.'},
+  chemical:{n:'Chemical', e:'🔋', k:'P', def:'Energy stored in particles of matter. It is released when the particles are broken apart to make new substances.', ex:['a battery','sugar and food'], src:'Batteries, sugar and food.'},
+  elastic:{n:'Elastic', e:'🪀', k:'P', def:'Energy stored in objects that are stretched or compressed. More stretch or squeeze means more energy.', ex:['a stretched rubber band','a compressed spring'], src:'Rubber bands, springs and bows.'},
+  gravitational:{n:'Gravitational', e:'⛰️', k:'P', def:'Energy of an object because of its distance from Earth. It depends on mass and height.', ex:['a book on a high shelf','a boulder on a cliff'], src:'Anything high above the ground.'},
+  wind:{n:'Wind', e:'🌬️', k:'K', def:'Moving air that can turn turbines. Renewable, clean energy.', ex:['a breeze turning a turbine'], src:'Moving air.'},
+  magnetic:{n:'Magnetic', e:'🧲', k:null, def:'Energy that causes a push or a pull.', ex:['two magnets pushing apart'], src:'Magnets.'}
+};
+const FORM_ORDER = ['mechanical','thermal','chemical','electrical','radiant','nuclear','sound','elastic','gravitational'];
+const fN = k => FORMS[k].n;
+
+/* scenes for "name that form". Each form has several, and a scene shows only that form. */
+const SCENES = {
+  mechanical:['A soccer ball rolling across the field','A basketball flying toward the hoop','A skateboarder rolling along a flat sidewalk','A spinning bicycle wheel'],
+  sound:['A plucked guitar string','A friend yelling across the gym','A drum being hit','A bell ringing'],
+  thermal:['The warmth of a cup of hot cocoa','A hot pan on the stove','Water particles speeding up as the water heats','A warm oven'],
+  electrical:['Current flowing through a lamp cord','Charge flowing around a circuit','A bolt of lightning','Electricity moving through a power line'],
+  radiant:['Light traveling from the Sun to Earth','A flashlight beam crossing a dark room','Sunlight shining through a window','Starlight reaching Earth'],
+  nuclear:['Energy stored inside an atom’s nucleus','A nuclear power plant splitting atoms','The Sun combining atoms in its core'],
+  chemical:['A fully charged battery sitting in a drawer','A candy bar','The sugar stored in a plant','Gasoline in a car’s tank'],
+  elastic:['A stretched rubber band held still','A compressed spring','A drawn bow before the arrow is released','A bent diving board'],
+  gravitational:['A book on the top shelf','A boulder at the edge of a cliff','A skier waiting at the top of the hill','A diver standing on the high platform']
+};
+/* kinetic or potential scenes: [text, reason] */
+const KP_K = [
+  ['A soccer ball rolling across the field','It is moving.'],['A runner sprinting down the track','It is moving.'],['A river flowing downstream','Moving water has energy of motion.'],
+  ['A spinning fan blade','It is moving.'],['A raindrop falling from a cloud','It is moving.'],['A cyclist racing down a flat road','It is moving.'],['Wind blowing a flag','Moving air has energy of motion.'],['A car driving on the highway','It is moving.']
+];
+const KP_P = [
+  ['A stretched rubber band held still','It is not moving, but stretched. That is stored energy.'],['A compressed spring','It is squeezed and ready to push back. That is stored energy.'],
+  ['A boulder resting at the edge of a cliff','It is not moving, but its height stores energy.'],['A fresh battery in a drawer','It stores chemical energy. Nothing is moving.'],
+  ['A skier waiting at the top of the hill','It is not moving yet. Its height stores energy.'],['A candy bar','Sugar stores chemical energy until it is used.'],['A drawn bow before the arrow flies','The bent bow stores elastic energy.'],['A book on the top shelf','It is not moving. Its height stores energy.']
+];
+
+/* energy changes. from and to are the starting and ending forms; mid is an energy form it passes through. */
+const CONV = [
+  {id:'apple', pic:'🍎 → 🚴', what:'A cyclist eats an apple, then pedals', from:'chemical', to:'mechanical', why:'The apple stores chemical energy. Your muscles change it into the motion of pedaling (mechanical energy).'},
+  {id:'flash', pic:'🔋 → 🔦', what:'A battery lights a flashlight', from:'chemical', mid:'electrical', to:'radiant', why:'The battery’s chemical energy becomes electrical energy in the wires, then radiant (light) energy in the bulb.'},
+  {id:'lamp', pic:'🔌 → 💡', what:'A lamp plugged into the wall', from:'electrical', to:'radiant', why:'Electrical energy flows into the bulb and comes out as radiant (light) energy. Some also becomes heat.'},
+  {id:'car', pic:'⛽ → 🚗', what:'Gasoline powers a car', from:'chemical', to:'mechanical', why:'Gasoline stores chemical energy. The engine changes it into the motion of the car (mechanical energy).'},
+  {id:'plant', pic:'☀️ → 🌱', what:'A plant growing in sunlight', from:'radiant', to:'chemical', why:'Plants use photosynthesis to change light (radiant energy) into the chemical energy stored in sugars.'},
+  {id:'toaster', pic:'🔌 → 🍞', what:'A toaster making toast', from:'electrical', to:'thermal', why:'Electrical energy flows through the coils and becomes thermal (heat) energy.'},
+  {id:'solar', pic:'☀️ → 🔆', what:'A solar panel making electricity', from:'radiant', to:'electrical', why:'Solar panels change radiant energy from the Sun into electrical energy.'},
+  {id:'speaker', pic:'🔌 → 🔊', what:'A speaker playing music', from:'electrical', to:'sound', why:'Electrical energy makes the speaker vibrate, and the vibrations are sound energy.'},
+  {id:'dam', pic:'🌊 → ⚡', what:'Water falling through a hydroelectric dam', from:'gravitational', mid:'mechanical', to:'electrical', why:'High water has gravitational energy. Falling water spins a turbine (mechanical), and the generator makes electrical energy.'},
+  {id:'bow', pic:'🏹', what:'A drawn bow shoots an arrow', from:'elastic', to:'mechanical', why:'The bent bow stores elastic energy. Letting go turns it into the arrow’s motion.'},
+  {id:'hands', pic:'🙌', what:'Rubbing your hands together to get warm', from:'mechanical', to:'thermal', why:'The motion of your hands (mechanical) turns into thermal energy.'},
+  {id:'coaster', pic:'🎢', what:'A roller coaster rolling down its first drop', from:'gravitational', to:'mechanical', why:'The cart at the top has gravitational energy. Rolling down turns it into motion (mechanical energy).'},
+  {id:'fan', pic:'🔌 → 🌀', what:'An electric fan', from:'electrical', to:'mechanical', why:'Electrical energy runs the motor, which spins the blades (mechanical energy).'},
+  {id:'reactor', pic:'☢️ → ⚡', what:'A nuclear power plant', from:'nuclear', mid:'thermal', to:'electrical', why:'Splitting atoms releases nuclear energy as heat. Heat makes steam that spins turbines to make electrical energy.'},
+  {id:'wood', pic:'🪵 → 🔥', what:'Wood burning in a fireplace', from:'chemical', to:'thermal', why:'Wood stores chemical energy. Burning breaks the particles apart and releases thermal energy.'},
+  {id:'toy', pic:'🧸', what:'A wind-up toy rolling across the floor', from:'elastic', to:'mechanical', why:'Winding squeezes a spring (elastic energy). It unwinds and moves the toy (mechanical energy).'}
+];
+const convById = id => CONV.find(c => c.id === id);
+const pairTxt = c => `${fN(c.from)} → ${fN(c.to)}`;
+
+/* facts: [prompt, right, [wrongs], why] */
+const FACTS = [
+  ['Energy is the ability to…', 'do work or cause change', ['stay perfectly still','make things heavier','avoid change'], 'Energy is the ability to do work or cause change.'],
+  ['Energy is measured in a unit called the…', 'Joule (J)', ['Newton (N)','meter (m)','gram (g)'], 'The unit of energy is the Joule (J).'],
+  ['Stored energy that is not moving is called…', 'potential energy', ['kinetic energy','sound energy','thermal energy'], 'Potential energy is stored energy. It is not moving.'],
+  ['Moving energy is called…', 'kinetic energy', ['potential energy','nuclear energy','chemical energy'], 'Kinetic energy is the energy of motion.'],
+  ['Potential energy increases when an object’s…', 'height or position goes up', ['speed goes up','color changes','name changes'], 'Higher position means more stored energy.'],
+  ['Kinetic energy increases as an object’s…', 'motion increases', ['height increases','mass disappears','temperature drops'], 'The faster something moves, the more kinetic energy it has.'],
+  ['Which form of energy cannot travel through a vacuum (empty space)?', 'Sound', ['Radiant (light)','Solar','Nuclear'], 'Sound needs matter to vibrate. Light does not, which is how sunlight crosses space.'],
+  ['When the temperature of a substance goes up, its particles…', 'move faster', ['move slower','stop moving','disappear'], 'Thermal energy is the motion of particles. Hotter means faster.'],
+  ['Most of the energy we use on Earth first came from…', 'the Sun', ['the Moon','the wind','the oceans'], 'Most of our energy was originally solar energy.'],
+  ['Plants use photosynthesis to store the Sun’s energy as…', 'chemical energy in sugars', ['sound energy','nuclear energy','thermal energy only'], 'Plants change light into chemical energy stored in sugars.'],
+  ['Nuclear energy is released when atoms are…', 'broken apart or combined', ['stretched','rubbed together','heated in a pan'], 'Nuclear energy is stored in the nucleus. It is released when atoms split or combine.'],
+  ['Chemical energy is released when particles are…', 'broken apart to make new substances', ['stretched','moved higher','painted'], 'Chemical energy is stored in particles of matter and released as they form new substances.'],
+  ['The more you stretch or compress an elastic object, the…', 'more energy is stored in it', ['less energy is stored in it','faster it cools','heavier it gets'], 'More stretch or squeeze means more elastic energy.'],
+  ['Gravitational energy depends on an object’s…', 'mass and its distance from Earth', ['color and shape','age and name','speed only'], 'Gravitational energy is set by mass and height above the ground.'],
+  ['Which statement about wind energy is correct?', 'It is a renewable, clean energy that turns turbines', ['It can never be used to make electricity','It is made by burning fuel','It only works in a vacuum'], 'Wind turns turbines, which makes electricity. It is renewable and clean.'],
+  ['Mechanical energy is basically…', 'energy in motion', ['energy in the nucleus','energy in food','energy in a battery'], 'Mechanical energy is the energy of large-scale motion.'],
+  ['Which is a source of electrical energy?', 'A power station', ['A rock','A closed book','A frozen pond'], 'Power stations, batteries and solar cells can all make electrical energy.'],
+  ['Energy cannot be created or destroyed. It can only…', 'change from one form to another', ['disappear when used','be made from nothing','stay in one form forever'], 'This is the law of conservation of energy. Energy changes form, but the total stays the same.'],
+  ['Thermal energy can be…', 'moved from one object to another', ['made only by the Moon','heard but never felt','stored only in atoms'], 'Heat moves from warmer objects to cooler ones.'],
+  ['Electrical energy is the energy of…', 'charge flowing in a circuit', ['atoms splitting','a stretched spring','a high shelf'], 'Electrical energy is charge flowing in a circuit.']
+];
+/* true or false statements: [text, true?, why] */
+const TFS = [
+  ['Potential energy is stored energy.', true, 'Potential means stored.'],
+  ['A moving object has kinetic energy.', true, 'Kinetic energy is the energy of motion.'],
+  ['Sound can travel through a vacuum.', false, 'Sound needs matter to vibrate. It cannot cross empty space.'],
+  ['Particles move faster as the temperature goes up.', true, 'That is what thermal energy is.'],
+  ['Nuclear energy is stored in the nucleus of an atom.', true, 'It is released when atoms split or combine.'],
+  ['A stretched rubber band has kinetic energy while it is held still.', false, 'It is not moving. It stores elastic (potential) energy.'],
+  ['Energy is measured in Joules.', true, 'The Joule (J) is the unit of energy.'],
+  ['The higher a book sits on a shelf, the more gravitational energy it has.', true, 'More height means more stored energy.'],
+  ['Wind energy is a renewable energy.', true, 'Wind keeps blowing, so it does not run out.'],
+  ['Chemical energy is stored in food and batteries.', true, 'Food, sugar and batteries store chemical energy.'],
+  ['Light needs air to travel from the Sun to Earth.', false, 'Light crosses the vacuum of space. Sound cannot.'],
+  ['Energy can be created from nothing.', false, 'Energy only changes form. The total stays the same.'],
+  ['A compressed spring has potential energy.', true, 'Squeezed objects store elastic energy.'],
+  ['Thermal energy cannot move from one object to another.', false, 'Heat moves from warmer objects to cooler ones.']
+];
+
+const LAB_E = {
+  h1:'Flock Quest', kick:'<b>Adv Science</b> · Week 7 · Energy',
+  learn:{title:'5 skills for energy', sub:'Open one, play with it, then practice 5.', emoji:'⚡'},
+  guide:{title:'Week 7 starters and notes', sub:'The Tue, Wed and Thu science starters plus the Types of Energy notes.', emoji:'📋'},
+  boss:{name:'Professor Billy Bunsen', art:null, blurb:'', btn:'', foot:'', win:'', hurt:'', lose:''},
+  matchSkill:103, stepSkill:104,
+  keypad:'Type the number. Use . for a decimal point.'
+};
+const READY_E = [
+  'I can say that energy is the ability to do work or cause change, and it is measured in Joules.',
+  'I can tell potential (stored) energy from kinetic (moving) energy.',
+  'I know higher means more potential energy, and faster means more kinetic energy.',
+  'I can name the forms: mechanical, sound, thermal, electrical, radiant, nuclear, chemical, elastic, gravitational and wind.',
+  'I know which forms are kinetic and which are potential.',
+  'I can say what changes into what: battery to flashlight, plant in sunlight, toaster, car.',
+  'I know energy is never created or destroyed. It changes form.',
+  'I can read a graph and use two data points as evidence for a claim.',
+  'Booklet: cover page with title, picture and my first and last name (3 pts)',
+  'Booklet: potential and kinetic energy, a definition and picture for each (8 pts)',
+  'Booklet: mechanical, thermal, chemical, electrical, radiant and nuclear, each with a definition and picture (4 pts each)',
+  'Booklet: neat writing and easy-to-understand pictures (neatness counts)'
+];
+const SHORT_E = {
+  'Energy':'The ability to do work or cause change', 'Joule':'The unit used to measure energy', 'Potential energy':'Stored energy. It is not moving.',
+  'Kinetic energy':'Energy of motion', 'Mechanical energy':'Energy of large-scale motion', 'Thermal energy':'Energy of moving particles (heat)',
+  'Chemical energy':'Energy stored in particles of matter', 'Electrical energy':'Energy of charge flowing in a circuit', 'Radiant energy':'Light energy carried by electromagnetic waves',
+  'Nuclear energy':'Energy stored in the nucleus of an atom', 'Elastic energy':'Energy stored in stretched or squeezed objects', 'Gravitational energy':'Energy from an object’s height above Earth'
+};
+const STEPS_E = [
+  ['The Sun gives off radiant energy','Light reaches Earth.'],
+  ['A plant stores it as chemical energy','Photosynthesis makes sugars.'],
+  ['You eat the plant food','Chemical energy goes into your body.'],
+  ['Your muscles use the chemical energy','They change it into motion.'],
+  ['You pedal, mechanical energy','The bike rolls.'],
+  ['Some energy leaves as thermal energy','Your body and the brakes get warm.']
+];
+const CARDS_E = [
+  [101,'Potential energy','<b>Stored</b> energy. Not moving. Higher up means more.'],
+  [101,'Kinetic energy','<b>Moving</b> energy. The faster it moves, the more it has.'],
+  [101,'A boulder at the top of a cliff','<b>Potential.</b> It is not moving, but its height stores energy.'],
+  [101,'A cart rolling down a hill','Potential energy → <b>kinetic</b>. It speeds up as it drops.'],
+  [101,'Where is a roller coaster fastest?','At the <b>lowest</b> point. Most kinetic, least potential.'],
+  [102,'Mechanical energy','Energy of large-scale <b>motion</b>. A kicked soccer ball.'],
+  [102,'Thermal energy','Energy of moving <b>particles</b>. Hotter = faster particles.'],
+  [102,'Chemical energy','Stored in particles of matter. <b>Batteries, sugar, food.</b>'],
+  [102,'Electrical energy','Charge <b>flowing</b> in a circuit.'],
+  [102,'Radiant energy','<b>Light</b> carried by electromagnetic waves. Also called solar energy.'],
+  [102,'Nuclear energy','Stored in the <b>nucleus</b> of an atom. Released when atoms split or combine.'],
+  [103,'The unit of energy','The <b>Joule (J)</b>.'],
+  [103,'Which form cannot cross a vacuum?','<b>Sound.</b> It needs matter to vibrate. Light can cross space.'],
+  [103,'Where did most of Earth’s energy come from?','The <b>Sun</b>.'],
+  [103,'Elastic energy','Stored in stretched or compressed objects. More stretch, more energy.'],
+  [103,'Gravitational energy depends on…','<b>Mass</b> and <b>height</b> above Earth.'],
+  [104,'Battery → flashlight','Chemical → electrical → <b>radiant</b> (light).'],
+  [104,'Plant in sunlight','Radiant → <b>chemical</b> (photosynthesis).'],
+  [104,'Toaster','Electrical → <b>thermal</b> (heat).'],
+  [104,'Car engine','Chemical → <b>mechanical</b> (motion).'],
+  [104,'The law of conservation of energy','Energy is never created or destroyed. It <b>changes form</b>.'],
+  [105,'Using evidence from a graph','Point to <b>two data points</b> that back up your claim.'],
+  [105,'“Most” of the bars','More than <b>half</b> of them.'],
+  [105,'Falling object graph','PE goes <b>down</b>, KE goes <b>up</b>, and the total stays the same.']
 ];
 
 /* ---------- QUESTIONS ---------- */
@@ -1169,6 +1390,251 @@ const GUIDE_D = [
   g(53, 'Practice 20 #15', MC({skill:23, title:'Stops or loops?', prompt:`Does the decimal form of ${sfr(9, 6, true)} stop or loop?`, choices:['Stops. −9/6 = −3/2 and 2 is the only factor.', 'Loops. 6 has a factor of 3.', 'Loops. The top is bigger than the bottom.', 'Stops. 6 is even.'], answer:0, layout:'big', why:'Simplify first! −9/6 = −3/2. The bottom is 2, so it stops: −1.5.'}))
 ];
 const PARTS_D = [['18', 'Lesson 18 · Negative divisors', 1, 22, 'Exit ticket and practice'], ['19', 'Lesson 19 · Fractions as decimals', 23, 41, 'Exit ticket and practice'], ['20', 'Lesson 20 · Stops or loops', 42, 53, 'Exit ticket and practice']];
+
+/* ---------- TOPIC E · QUESTION GENERATORS AND STUDY GUIDE (Energy) ---------- */
+const sample = (arr, n) => shuffle(arr).slice(0, n);
+const comma = v => String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+/* forms that a careful student could also call right for the same example are never shown together */
+const CONFLICT = {mechanical:['sound','gravitational','elastic'], sound:['mechanical'], gravitational:['mechanical','elastic'], elastic:['mechanical','gravitational'], thermal:['radiant','chemical','nuclear'], radiant:['thermal','nuclear'], chemical:['thermal','nuclear'], nuclear:['chemical','thermal','radiant'], electrical:[]};
+function formOpts(right, n){
+  const bad = CONFLICT[right] || [], pool = FORM_ORDER.filter(k => k !== right && !bad.includes(k) && !(CONFLICT[k] || []).includes(right));
+  return shuffle([right, ...sample(pool, (n || 4) - 1)]);
+}
+const KPO = ['⚡ Kinetic', '🔋 Potential'];
+
+/* ----- figures ----- */
+const niceStep = m => [5, 10, 20, 25, 50, 100, 200, 250, 500, 1000].find(s => m / s <= 5);
+function barSVG(items, o){
+  o = o || {}; const W = 340, H = 214, L = 40, R = 6, T0 = 16, B = 44, n = items.length, mx = Math.max(...items.map(i => i.v)), st = niceStep(mx), top = Math.ceil(mx / st) * st;
+  const slot = (W - L - R) / n, bw = Math.min(30, slot * .68), Y = v => T0 + (H - T0 - B) * (1 - v / top);
+  let s = `<rect width="${W}" height="${H}" rx="10" fill="var(--surf)"/>`;
+  for (let v = 0; v <= top; v += st) s += `<line x1="${L}" x2="${W - R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--line)" stroke-width="1"/><text x="${L - 5}" y="${(Y(v) + 3.5).toFixed(1)}" font-size="10" text-anchor="end" fill="var(--mut)">${comma(v)}</text>`;
+  items.forEach((it, i) => {
+    const x = L + slot * i + (slot - bw) / 2, y = Y(it.v), sel = o.sel && o.sel.has(i), above = o.T != null && it.v > o.T;
+    s += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${(Y(0) - y).toFixed(1)}" rx="3" fill="${above ? 'var(--w)' : 'var(--x)'}" opacity="${o.T != null && !above ? .55 : 1}"${sel ? ' stroke="var(--ink)" stroke-width="3"' : ''}/>`;
+    s += `<text x="${(x + bw / 2).toFixed(1)}" y="${(y - 4).toFixed(1)}" font-size="10" font-weight="700" text-anchor="middle" fill="var(--ink)">${comma(it.v)}</text>`;
+    const words = it.n.split(' '); words.forEach((wd, k) => { s += `<text x="${(x + bw / 2).toFixed(1)}" y="${(Y(0) + 13 + k * 11).toFixed(1)}" font-size="9.5" text-anchor="middle" fill="var(--ink)">${wd}</text>`; });
+  });
+  if (o.T != null) s += `<line x1="${L}" x2="${W - R}" y1="${Y(o.T).toFixed(1)}" y2="${Y(o.T).toFixed(1)}" stroke="var(--no)" stroke-width="2" stroke-dasharray="6 4"/><text x="${W - R - 2}" y="${(Y(o.T) - 4).toFixed(1)}" font-size="10" font-weight="700" text-anchor="end" fill="var(--no)">${comma(o.T)}</text>`;
+  if (o.unit) s += `<text x="${L}" y="11" font-size="10" fill="var(--mut)">${o.unit}</text>`;
+  return `<svg class="fx" viewBox="0 0 ${W} ${H}" role="img" aria-label="Bar graph: ${items.map(i => i.n + ' ' + i.v).join(', ')}" data-bars="${items.map(i => i.n + '=' + i.v).join(',')}">${s}</svg>`;
+}
+/* energy of a falling object: PE(t) = E − k·t², KE = E − PE, for t = 0 to 4 seconds */
+const peAt = (E, k, t) => E - k * t * t, keAt = (E, k, t) => k * t * t;
+function lineSVG(E, k){
+  const W = 340, H = 224, L = 44, R = 12, T0 = 22, B = 36, X = t => L + (W - L - R) * t / 4, Y = v => T0 + (H - T0 - B) * (1 - v / E);
+  let s = `<rect width="${W}" height="${H}" rx="10" fill="var(--surf)"/>`;
+  for (let i = 0; i <= 4; i++){ const v = E * i / 4; s += `<line x1="${L}" x2="${W - R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--line)"/><text x="${L - 6}" y="${(Y(v) + 3.5).toFixed(1)}" font-size="10" text-anchor="end" fill="var(--mut)">${v}</text>`; }
+  for (let t = 0; t <= 4; t++) s += `<line x1="${X(t).toFixed(1)}" x2="${X(t).toFixed(1)}" y1="${T0}" y2="${H - B}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${X(t).toFixed(1)}" y="${H - B + 14}" font-size="10" text-anchor="middle" fill="var(--mut)">${t}</text>`;
+  const pts = f => [0, 1, 2, 3, 4].map(t => `${X(t).toFixed(1)},${Y(f(t)).toFixed(1)}`).join(' ');
+  s += `<polyline points="${pts(t => peAt(E, k, t))}" fill="none" stroke="var(--x)" stroke-width="3.2" stroke-linejoin="round"/><polyline points="${pts(t => keAt(E, k, t))}" fill="none" stroke="var(--d)" stroke-width="3.2" stroke-dasharray="7 5" stroke-linejoin="round"/>`;
+  for (let t = 0; t <= 4; t++) s += `<circle cx="${X(t).toFixed(1)}" cy="${Y(peAt(E, k, t)).toFixed(1)}" r="4" fill="var(--x)"/><circle cx="${X(t).toFixed(1)}" cy="${Y(keAt(E, k, t)).toFixed(1)}" r="4" fill="var(--d)"/>`;
+  s += `<text x="${L}" y="12" font-size="10" fill="var(--mut)">Energy (J)</text><text x="${(W + L) / 2}" y="${H - 4}" font-size="10" text-anchor="middle" fill="var(--mut)">Time falling (seconds)</text>`;
+  s += `<line x1="${W - 138}" x2="${W - 112}" y1="10" y2="10" stroke="var(--x)" stroke-width="3.2"/><text x="${W - 108}" y="13.5" font-size="10.5" font-weight="700" fill="var(--ink)">PE</text><line x1="${W - 78}" x2="${W - 52}" y1="10" y2="10" stroke="var(--d)" stroke-width="3.2" stroke-dasharray="7 5"/><text x="${W - 48}" y="13.5" font-size="10.5" font-weight="700" fill="var(--ink)">KE</text>`;
+  return `<svg class="fx" viewBox="0 0 ${W} ${H}" role="img" aria-label="Line graph of potential and kinetic energy while an object falls. Total energy ${E} joules." data-pe="${[0,1,2,3,4].map(t => peAt(E, k, t))}" data-ke="${[0,1,2,3,4].map(t => keAt(E, k, t))}">${s}</svg>`;
+}
+/* a roller coaster track with four labeled points; hs are heights 1 to 9 */
+function trackSVG(hs){
+  const W = 340, H = 176, xs = [44, 126, 214, 298], base = 158, sc = 15, ys = hs.map(v => base - v * sc), lab = ['A', 'B', 'C', 'D'];
+  let d = `M10 ${ys[0]}L${xs[0]} ${ys[0]}`;
+  for (let i = 1; i < 4; i++){ const mx = (xs[i - 1] + xs[i]) / 2; d += `C${mx} ${ys[i - 1]} ${mx} ${ys[i]} ${xs[i]} ${ys[i]}`; }
+  d += `L${W - 10} ${ys[3]}`;
+  let s = `<rect width="${W}" height="${H}" rx="10" fill="var(--surf)"/><line x1="10" x2="${W - 10}" y1="${base + 6}" y2="${base + 6}" stroke="var(--mut)" stroke-width="2"/><text x="14" y="${base + 20}" font-size="10" fill="var(--mut)">ground</text>`;
+  s += `<path d="${d}" fill="none" stroke="var(--ink)" stroke-width="4.5" stroke-linecap="round"/>`;
+  xs.forEach((x, i) => { s += `<circle cx="${x}" cy="${ys[i]}" r="11" fill="var(--hl)" stroke="var(--ink)" stroke-width="2"/><text x="${x}" y="${ys[i] + 4.5}" font-size="13" font-weight="800" text-anchor="middle" fill="var(--hlk)">${lab[i]}</text>`; });
+  return `<svg class="fx" viewBox="0 0 ${W} ${H}" role="img" aria-label="Roller coaster track with points A to D at heights ${hs.join(', ')}" data-hs="${hs.join(',')}">${s}</svg>`;
+}
+
+/* 101 · kinetic or potential */
+function gKP(){
+  const t = pick([0, 0, 1, 1, 2, 3, 4, 4, 5]);
+  if (t === 0){
+    const kin = Math.random() < .5, [txt, why] = pick(kin ? KP_K : KP_P);
+    return MC({skill:101, title:'Kinetic or potential?', prompt:`<b>${txt}.</b><br>Is its energy kinetic or potential?`, choices:KPO.slice(), answer:kin ? 0 : 1, layout:'g2', why:`${why} ${kin ? 'Moving = kinetic.' : 'Stored = potential.'}`});
+  }
+  if (t === 1){
+    const picks = shuffle([...sample(KP_K, 2).map(x => [x, 0]), ...sample(KP_P, 2).map(x => [x, 1])]);
+    return {type:'rows', skill:101, title:'Sort them', prompt:'Is each one kinetic (moving) or potential (stored)?', rows:picks.map(([x, a]) => ({h:x[0], opts:KPO.slice(), a})), why:'Kinetic = moving. Potential = stored energy that is not moving yet.'};
+  }
+  if (t === 2){
+    const pairs = [['a book on a high shelf', 'the same book on a low shelf'], ['a ball held at the top of a slide', 'the same ball held halfway down the slide'], ['a diver on the 10-meter platform', 'the same diver on the 3-meter board'], ['a rock on top of a tall cliff', 'the same rock on a small hill'], ['a skier at the top of a mountain', 'the same skier near the bottom']];
+    const [hi, lo] = pick(pairs), opts = shuffle([hi, lo]);
+    return MC({skill:101, title:'More potential energy', prompt:'Which one has MORE potential energy?', choices:opts.map(x => x[0].toUpperCase() + x.slice(1)), answer:opts.indexOf(hi), layout:'big', why:`The higher one stores more energy. ${hi[0].toUpperCase() + hi.slice(1)} is higher.`});
+  }
+  if (t === 3){
+    const pairs = [['a bike going 20 mph', 'the same bike going 5 mph'], ['a car speeding on the highway', 'the same car crawling in traffic'], ['a ball thrown fast', 'the same ball thrown slowly'], ['a runner sprinting', 'the same runner jogging'], ['a river rushing in a flood', 'the same river barely flowing']];
+    const [fast, slow] = pick(pairs), opts = shuffle([fast, slow]);
+    return MC({skill:101, title:'More kinetic energy', prompt:'Which one has MORE kinetic energy?', choices:opts.map(x => x[0].toUpperCase() + x.slice(1)), answer:opts.indexOf(fast), layout:'big', why:`Kinetic energy grows as motion increases. ${fast[0].toUpperCase() + fast.slice(1)} is moving faster.`});
+  }
+  if (t === 4){
+    const hs = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 4), L = 'ABCD', hi = hs.indexOf(Math.max(...hs)), lo = hs.indexOf(Math.min(...hs)), mostPE = Math.random() < .5;
+    return MC({skill:101, title:'Roller coaster', fig:trackSVG(hs), prompt:mostPE ? 'Which point has the MOST potential energy?' : 'A cart is released from rest at the highest point and rolls with no friction. At which point is it moving fastest (the MOST kinetic energy)?', choices:L.split(''), answer:mostPE ? hi : lo, layout:'g2',
+      why:mostPE ? `Point ${L[hi]} is the highest, so it stores the most potential energy.` : `Point ${L[lo]} is the lowest. The cart has traded the most potential energy for kinetic energy there, so it is fastest.`});
+  }
+  const down = Math.random() < .5;
+  return shufMC({skill:101, title:'Trading energy', prompt:down ? 'A roller coaster cart rolls DOWN a hill. What happens to its energy?' : 'A cart is rolling UP a hill and slowing down. What happens to its energy?', layout:'big',
+    why:down ? 'Going down, height (potential energy) drops and speed (kinetic energy) rises. Potential turns into kinetic.' : 'Going up, it slows down (less kinetic) and gains height (more potential). Kinetic turns into potential.'},
+    down ? 'Potential energy goes down and kinetic energy goes up' : 'Kinetic energy goes down and potential energy goes up',
+    down ? ['Potential energy goes up and kinetic energy goes up','Kinetic energy goes down and potential energy goes up','Both stay exactly the same'] : ['Kinetic energy goes up and potential energy goes down','Both go down to zero','Both stay exactly the same']);
+}
+
+/* 102 · name that form */
+const DEFQ = {mechanical:'Energy of large-scale motion', sound:'Vibrations that travel as waves and cannot cross a vacuum', thermal:'Energy of moving particles. Faster particles mean hotter.', electrical:'Charge flowing around a circuit', radiant:'Light carried by electromagnetic waves', nuclear:'Stored in the nucleus of an atom', chemical:'Stored in particles of matter and released when they break apart', elastic:'Stored when an object is stretched or squeezed', gravitational:'Stored because of height above Earth, set by mass and distance'};
+function sceneQ(k, scene){
+  const opts = formOpts(k, 4);
+  return MC({skill:102, title:'Name that form', prompt:`<b>${scene}.</b><br>Which form of energy is shown?`, choices:opts.map(fN), answer:opts.indexOf(k), layout:'g2', why:`${scene}: <b>${fN(k)}</b> energy. ${FORMS[k].def}`});
+}
+function gForm(){
+  const t = pick([0, 0, 0, 1, 2, 3]);
+  if (t === 0){ const k = pick(FORM_ORDER); return sceneQ(k, pick(SCENES[k])); }
+  if (t === 1){
+    const ks = sample(FORM_ORDER, 3);
+    return {type:'rows', skill:102, title:'Name the forms', prompt:'Pick the form of energy shown in each example.', rows:ks.map(k => { const o = formOpts(k, 4); return {h:pick(SCENES[k]), opts:o.map(fN), a:o.indexOf(k)}; }), why:ks.map(k => `${fN(k)}: ${FORMS[k].def}`).join(' ')};
+  }
+  if (t === 2){
+    const kin = Math.random() < .5, pool = FORM_ORDER.filter(k => FORMS[k].k === (kin ? 'K' : 'P')), other = FORM_ORDER.filter(k => FORMS[k].k === (kin ? 'P' : 'K')), right = pick(pool), opts = shuffle([right, ...sample(other, 3)]);
+    return MC({skill:102, title:'Kinetic or potential form', prompt:`Which of these forms of energy is <b>${kin ? 'kinetic (moving)' : 'potential (stored)'}</b>?`, choices:opts.map(fN), answer:opts.indexOf(right), layout:'g2', why:`${fN(right)} energy is ${kin ? 'kinetic' : 'potential'}. ${FORMS[right].def}`});
+  }
+  const k = pick(FORM_ORDER), o = formOpts(k, 4);
+  return MC({skill:102, title:'Which form?', prompt:`<b>“${DEFQ[k]}.”</b><br>Which form of energy is that?`, choices:o.map(fN), answer:o.indexOf(k), layout:'g2', why:`That describes <b>${fN(k)}</b> energy. ${FORMS[k].def}`});
+}
+
+/* 103 · energy facts */
+const STORERS = {chemical:['A battery','Sugar','A slice of bread','Gasoline','A candy bar'], elastic:['A stretched rubber band','A compressed spring','A drawn bow','A bent diving board'], gravitational:['A book on a high shelf','A boulder on a cliff','A skier at the top of a hill','A diver on a platform']};
+function gFact(){
+  const t = pick([0, 0, 0, 1, 1, 2, 3]);
+  if (t === 0){ const [p, r, w, why] = pick(FACTS); return shufMC({skill:103, title:'Energy fact', prompt:p, layout:'big', why}, r, w); }
+  if (t === 1){
+    const set = sample(TFS, 4);
+    return {type:'rows', skill:103, title:'True or false', prompt:'Is each statement true or false?', rows:set.map(([x, v]) => ({h:x, opts:['✓ True', '✗ False'], a:v ? 0 : 1})), why:set.map(([, , w]) => w).join(' ')};
+  }
+  if (t === 2){
+    const pool = ['nuclear', 'chemical', 'sound', 'thermal', 'elastic', 'radiant', 'electrical', 'mechanical'], ks = sample(pool, 3);
+    return {type:'rows', skill:103, title:'Match it', prompt:'Match each description to its form of energy.', rows:ks.map(k => { const o = shuffle([k, ...sample(pool.filter(x => x !== k), 3)]); return {h:DEFQ[k], opts:o.map(fN), a:o.indexOf(k)}; }), why:ks.map(k => `${fN(k)}: ${DEFQ[k].toLowerCase()}.`).join(' ')};
+  }
+  const k = pick(Object.keys(STORERS)), right = sample(STORERS[k], 3), others = Object.keys(STORERS).filter(x => x !== k), wrong = [...sample(STORERS[others[0]], 2), ...sample(['Sunlight', 'A rolling ball', 'A ringing bell'], 1)];
+  const all = shuffle([...right.map(x => [x, true]), ...wrong.map(x => [x, false])]);
+  return {type:'multi', all:true, skill:103, title:'Choose all', prompt:`Which of these store <b>${k}</b> energy? Choose <b>all</b> that apply.`, choices:all.map(c => c[0]), correct:all.map((c, i) => c[1] ? i : -1).filter(i => i >= 0), pick:1,
+    why:`${fN(k)} energy: ${FORMS[k].def} Examples: ${STORERS[k].slice(0, 3).join(', ').toLowerCase()}.`};
+}
+
+/* 104 · energy changes */
+function convRows(c, extra){
+  const ks = new Set([c.from, c.to]), pool = FORM_ORDER.filter(k => !ks.has(k)), mk5 = () => shuffle([c.from, c.to, ...sample(pool, 3)]);
+  const a = mk5(), b = mk5();
+  return {type:'rows', skill:104, title:'Before and after', prompt:`<b>${c.pic}</b> ${c.what}.<br>Which form of energy does it start with, and which does it finish with?${c.mid ? '<div class="hint">It may pass through another form on the way. Give the first and the last.</div>' : ''}`, rows:[{h:'Before', opts:a.map(fN), a:a.indexOf(c.from)}, {h:'After', opts:b.map(fN), a:b.indexOf(c.to)}], why:c.why + (extra || '')};
+}
+function gConv(){
+  const t = pick([0, 0, 0, 1, 1, 2, 3]);
+  if (t === 0) return convRows(pick(CONV));
+  if (t === 1){
+    const target = pick(CONV), others = shuffle(CONV.filter(c => c.from !== target.from || c.to !== target.to)), set = []; others.forEach(c => { if (set.length < 3 && !set.some(x => x.to === c.to || x.what === c.what) && !(c.from === target.from && c.to === target.to)) set.push(c); });
+    const all = shuffle([target, ...set]);
+    return MC({skill:104, title:'Which device?', prompt:`Which one changes <b>${fN(target.from).toLowerCase()}</b> energy into <b>${fN(target.to).toLowerCase()}</b> energy?`, choices:all.map(c => `${c.pic} ${c.what}`), answer:all.indexOf(target), layout:'big', why:target.why});
+  }
+  if (t === 2){
+    const c = pick(CONV), right = pairTxt(c), wrongs = new Set();
+    while (wrongs.size < 3){ const f = pick(FORM_ORDER), g2 = pick(FORM_ORDER), p = `${fN(f)} → ${fN(g2)}`; if (f !== g2 && p !== right && !(f === c.from && g2 === c.to) && !(c.mid && ((f === c.from && g2 === c.mid) || (f === c.mid && g2 === c.to)))) wrongs.add(p); }
+    return shufMC({skill:104, title:'The change', prompt:`<b>${c.pic}</b> ${c.what}.<br>What is the main energy change?${c.mid ? '<div class="hint">First form to last form.</div>' : ''}`, layout:'g2', why:c.why}, right, [...wrongs]);
+  }
+  const c = pick(CONV.filter(x => x.mid)), items = [fN(c.from), fN(c.mid), fN(c.to)];
+  return {type:'order', skill:104, title:'Put the changes in order', prompt:`<b>${c.pic}</b> ${c.what}.<br>Put the forms of energy in the order they happen.`, items, why:c.why};
+}
+
+/* 105 · read the graph */
+const DATASETS = [
+  {title:'Chemical energy in snacks', unit:'Calories', lab:'Calories', items:[['Carrot', 25], ['Egg', 70], ['Apple', 95], ['Banana', 105], ['Cookie', 150], ['Granola bar', 190], ['Pizza slice', 285], ['Burger', 300], ['Fries', 365]]},
+  {title:'Electricity used by home devices', unit:'watts', lab:'watts', items:[['LED bulb', 10], ['Laptop', 50], ['TV', 100], ['Fridge', 150], ['Washer', 500], ['Toaster', 1000], ['Heater', 1500], ['Hair dryer', 1800]]}
+];
+function pickData(ds){ const d = ds || pick(DATASETS), items = sample(d.items, 7).map(([n, v]) => ({n, v})).sort((a, b) => a.v - b.v); return {d, items}; }
+/* a threshold that sits clearly between two sorted values */
+function pickT(items, j){
+  const lo = items[j - 1].v, hi = items[j].v, mid = (lo + hi) / 2; let T = mid;
+  for (const step of [100, 50, 25, 10, 5]){ const c = Math.round(mid / step) * step; if (c > lo && c < hi){ T = c; break; } }
+  return Math.round(T);
+}
+const cntAbove = (items, T) => items.filter(i => i.v > T).length;
+function barClaimQ(D, T){
+  const items = D.items, u = D.d.unit, c = cntAbove(items, T), agree = c >= 4, v = agree ? 'Agree' : 'Disagree', v2 = agree ? 'Disagree' : 'Agree';
+  const c2 = agree ? (c < 7 ? c + 1 : c - 1) : (c > 0 ? c - 1 : c + 1), pt = v2 === 'Agree' ? items[items.length - 1] : items[0];
+  const right = `${v}. ${c} of the 7 are above ${comma(T)} ${u}.`, ws = [`${v2}. ${c} of the 7 are above ${comma(T)} ${u}.`, `${v}. ${c2} of the 7 are above ${comma(T)} ${u}.`, `${v2}. The ${pt.n} bar is ${comma(pt.v)}, which is ${pt.v > T ? 'above' : 'below'} ${comma(T)}.`];
+  return shufMC({skill:105, title:'Agree or disagree?', fig:barSVG(items, {unit:u, T}), prompt:`<b>${D.d.title}</b><br>A student claims: “Most of these are above ${comma(T)} ${u}.” Do you agree? Check the whole graph, not just one bar.`, layout:'big',
+    why:`Count the bars taller than the dashed ${comma(T)} line: ${c} of 7. “Most” means more than half (4 or more), so ${agree ? 'the claim is true' : 'the claim is false'}. One bar alone is not enough evidence.`}, right, ws);
+}
+function barEvidenceQ(D, T){
+  const items = D.items, u = D.d.unit, c = cntAbove(items, T), agree = c >= 4, ok = items.map((i, k) => (i.v > T) === agree ? k : -1).filter(k => k >= 0);
+  return {type:'multi', skill:105, title:'Cite evidence', fig:barSVG(items, {unit:u}), prompt:`<b>${D.d.title}</b><br>Claim: “Most of these are above ${comma(T)} ${u}.” ${agree ? 'That claim is true.' : 'That claim is false.'}<br>Tap <b>TWO</b> bars that ${agree ? 'back it up' : 'show it is wrong'}.`, choices:items.map(i => `${i.n} · ${comma(i.v)}`), correct:ok, pick:2,
+    why:`${agree ? 'Bars above' : 'Bars below'} ${comma(T)} ${u} ${agree ? 'support' : 'disprove'} the claim: ${ok.map(k => `${items[k].n} (${comma(items[k].v)})`).join(', ')}. Cite two data points.`};
+}
+function barCountQ(D, T){
+  const items = D.items, u = D.d.unit, c = cntAbove(items, T);
+  return {type:'num', skill:105, title:'Count the bars', fig:barSVG(items, {unit:u, T}), prompt:`<b>${D.d.title}</b><br>How many bars are taller than the dashed line at ${comma(T)} ${u}?`, blanks:[{answer:c, show:String(c), post:'bars'}], why:`Count each bar that reaches above ${comma(T)}: <b>${c}</b>.`};
+}
+function barDiffQ(D, a, b){
+  const items = D.items, u = D.d.unit, A = items[a], B = items[b], hiI = A.v > B.v ? A : B, loI = A.v > B.v ? B : A;
+  return {type:'num', skill:105, title:'Compare bars', fig:barSVG(items, {unit:u}), prompt:`<b>${D.d.title}</b><br>How many more ${u} does <b>${hiI.n}</b> have than <b>${loI.n}</b>?`, blanks:[{answer:hiI.v - loI.v, show:String(hiI.v - loI.v), post:u}], why:`${comma(hiI.v)} − ${comma(loI.v)} = <b>${comma(hiI.v - loI.v)}</b> ${u}.`};
+}
+function lineReadQ(E, k, t, which){
+  const v = which === 'PE' ? peAt(E, k, t) : keAt(E, k, t);
+  return {type:'num', skill:105, title:'Read the line', fig:lineSVG(E, k), prompt:`An object falls and its energy is graphed. At <b>${t} seconds</b>, how much <b>${which === 'PE' ? 'potential' : 'kinetic'} energy (${which})</b> does it have?<div class="hint">${which === 'PE' ? 'Solid line' : 'Dashed line'}. Read straight up from ${t} on the bottom.</div>`, blanks:[{answer:v, show:String(v), post:'J'}], why:`At ${t} s, the ${which === 'PE' ? 'solid' : 'dashed'} line is at <b>${v} J</b>.`};
+}
+function lineTotalQ(E, k){
+  return {type:'num', skill:105, title:'Total energy', fig:lineSVG(E, k), prompt:'Add the PE and KE at <b>any</b> time on the graph. What is the total energy?', blanks:[{answer:E, show:String(E), post:'J'}], why:`At 0 s: ${E} + 0. At 4 s: 0 + ${E}. The total is always <b>${E} J</b>. Energy changes form, but it is not lost.`};
+}
+function linePatternQ(E, k){
+  const right = `PE goes down and KE goes up. The total stays ${E} J.`, wrongs = ['PE and KE both go up.', 'PE goes up and KE goes down.', `PE and KE both stay the same at ${E / 2} J.`];
+  return shufMC({skill:105, title:'Pattern', fig:lineSVG(E, k), prompt:'Which statement matches the graph of the falling object?', layout:'big', why:'As the object falls, its height (PE) drops and its speed (KE) rises. Potential energy is changing into kinetic energy, and the total does not change.'}, right, wrongs);
+}
+function gGraph(){
+  const t = pick([0, 1, 1, 2, 3, 4, 5, 6]), E = pick([32, 48, 64, 80, 96]), k = E / 16;
+  if (t >= 4){
+    if (t === 4) return lineReadQ(E, k, rnd(1, 3), pick(['PE', 'KE']));
+    if (t === 5) return pick([() => lineTotalQ(E, k), () => linePatternQ(E, k)])();
+    return linePatternQ(E, k);
+  }
+  const D = pickData(), j = rnd(1, 6), T = pickT(D.items, j);
+  if (t === 0) return barClaimQ(D, T);
+  if (t === 1) return barEvidenceQ(D, T);
+  if (t === 2) return barCountQ(D, T);
+  const a = rnd(0, 6); let b = rnd(0, 6); while (b === a) b = rnd(0, 6);
+  return barDiffQ(D, a, b);
+}
+Object.assign(GENS, {101:gKP, 102:gForm, 103:gFact, 104:gConv, 105:gGraph});
+const buildBossE = () => [gKP(), gKP(), gKP(), gForm(), gForm(), gForm(), gFact(), gFact(), gFact(), gConv(), gConv(), gConv(), gGraph(), gGraph(), gGraph()];
+
+/* ----- study guide: Tue, Wed, Thu starters and the Types of Energy notes ----- */
+const formQ = (no, lab, k, scene, why) => g(no, lab, Object.assign(sceneQ(k, scene), {why}));
+const FIX = {items:[['Carrot', 25], ['Egg', 70], ['Apple', 95], ['Banana', 105], ['Granola bar', 190], ['Pizza slice', 285], ['Burger', 300]].map(([n, v]) => ({n, v})), d:DATASETS[0]};
+const kpRows = (rows, why) => ({type:'rows', skill:101, title:'Kinetic or potential', prompt:'Is each energy kinetic (moving) or potential (stored)?', rows:rows.map(([h, a]) => ({h, opts:KPO.slice(), a})), why});
+const GUIDE_E = [
+  /* Tuesday: forms of energy */
+  formQ(1, 'Tuesday A', 'mechanical', 'A soccer ball rolling across the field', 'The ball is moving, so this is <b>mechanical</b> energy, a kind of kinetic energy.'),
+  formQ(2, 'Tuesday B', 'elastic', 'A stretched rubber band held still', 'It is not moving, but it is stretched. That is stored <b>elastic</b> energy, a kind of potential energy.'),
+  formQ(3, 'Tuesday C', 'radiant', 'Light traveling from the Sun to Earth', 'Light is carried by electromagnetic waves. That is <b>radiant</b> (solar) energy.'),
+  g(4, 'Tuesday bonus', MC({skill:101, title:'Explain how you know', prompt:'<b>Bonus: explain how you know.</b><br>Why does a stretched rubber band held still have <b>potential</b> energy?', choices:['It is not moving, but it stores energy that can be released', 'It is moving very fast', 'It is giving off light', 'It has no energy at all while it is still'], answer:0, layout:'big', why:'Potential energy is stored energy. The stretched band is still, but it can snap back and move. Energy waiting to be released is potential.'})),
+  g(5, 'Tuesday A–C', kpRows([['A. A soccer ball rolling across the field', 0], ['B. A stretched rubber band held still', 1], ['C. Light traveling from the Sun to Earth', 0]], 'The rolling ball and the light are kinetic (moving). The held rubber band is potential (stored).')),
+  /* Wednesday: graph analysis, with energy graphs */
+  g(6, 'Wednesday #1', barClaimQ(FIX, 150)),
+  g(7, 'Wednesday #2', barEvidenceQ(FIX, 150)),
+  g(8, 'Wednesday #3', barCountQ(FIX, 150)),
+  g(9, 'Wednesday #4', lineReadQ(64, 4, 2, 'KE')),
+  /* Thursday: energy conversions, six pairs */
+  g(10, 'Thursday pair 1', convRows(convById('apple'))), g(11, 'Thursday pair 2', convRows(convById('flash'))), g(12, 'Thursday pair 3', convRows(convById('lamp'))),
+  g(13, 'Thursday pair 4', convRows(convById('car'))), g(14, 'Thursday pair 5', convRows(convById('plant'))), g(15, 'Thursday pair 6', convRows(convById('toaster'))),
+  /* Types of Energy notes */
+  g(16, 'Notes #1', MC({skill:103, title:'What is energy?', prompt:'Energy is…', choices:['the ability to do work or cause change', 'anything that is heavy', 'only the heat from the Sun', 'something that is used up forever'], answer:0, layout:'big', why:'Energy is the ability to do work or cause change. If something is moving or can move, it has energy.'})),
+  g(17, 'Notes #2', MC({skill:103, title:'Units', prompt:'Energy is measured in…', choices:['Joules (J)', 'Newtons (N)', 'Meters (m)', 'Degrees (°)'], answer:0, layout:'g2', why:'The unit of energy is the Joule (J).'})),
+  g(18, 'Notes #3', kpRows([['Sound', 0], ['Thermal (heat)', 0], ['Nuclear', 1], ['Chemical', 1], ['Elastic', 1], ['Wind', 0]], 'Kinetic forms from the slides: sound, thermal, electrical, solar (radiant) and wind. Potential forms: nuclear, chemical, elastic and gravitational.')),
+  g(19, 'Notes #4', MC({skill:103, title:'Sound', prompt:'Which statement about sound energy is true?', choices:['It cannot travel through a vacuum', 'It travels fastest through empty space', 'It is a form of potential energy', 'It is stored in the nucleus'], answer:0, layout:'big', why:'Sound energy is kinetic. It needs matter to vibrate, so it cannot travel through a vacuum.'})),
+  g(20, 'Notes #5', MC({skill:103, title:'Thermal', prompt:'When the temperature goes up, the particles in a substance…', choices:['move faster', 'move slower', 'stop moving', 'turn into light'], answer:0, layout:'g2', why:'Thermal energy is the motion of particles. They move faster as the temperature goes up.'})),
+  g(21, 'Notes #6', {type:'multi', all:true, skill:103, title:'Choose all', prompt:'Which store <b>chemical</b> energy? Choose <b>all</b> that apply.', choices:['A battery', 'Sugar', 'A stretched rubber band', 'Food', 'Sunlight', 'A boulder on a cliff'], correct:[0, 1, 3], pick:1, why:'Chemical energy is stored in particles of matter: batteries, sugar and food. The rubber band is elastic, the boulder is gravitational, and sunlight is radiant.'}),
+  g(22, 'Notes #7', MC({skill:103, title:'Nuclear', prompt:'Nuclear energy is stored…', choices:['in the nucleus of an atom', 'in a stretched spring', 'in moving air', 'in flowing charge'], answer:0, layout:'g2', why:'Nuclear energy is stored in the nucleus, between the protons and neutrons. It is released when atoms are broken apart or combined.'})),
+  g(23, 'Notes #8', MC({skill:103, title:'Elastic', prompt:'If you stretch a rubber band farther, its elastic energy…', choices:['increases', 'decreases', 'stays the same', 'turns into sound'], answer:0, layout:'g2', why:'More stretch or compression means more stored elastic energy.'})),
+  g(24, 'Notes #9', MC({skill:103, title:'Gravitational', prompt:'Gravitational energy depends on an object’s…', choices:['mass and distance from Earth', 'color and shape', 'temperature only', 'sound'], answer:0, layout:'g2', why:'Gravitational energy is set by mass and height (distance from Earth).'})),
+  g(25, 'Notes #10', MC({skill:103, title:'Sources', prompt:'Most of the energy we use on Earth originally came from…', choices:['the Sun', 'the Moon', 'the wind', 'batteries'], answer:0, layout:'g2', why:'Most energy we use was once solar energy. Plants store it as chemical energy in sugars.'})),
+  g(26, 'Notes #11', {type:'rows', skill:102, title:'Match it', prompt:'Match each description to its form of energy.', rows:[['Energy in motion, like a kicked soccer ball', 'mechanical', ['mechanical', 'chemical', 'nuclear', 'sound']], ['Energy of flowing charge in a circuit', 'electrical', ['thermal', 'electrical', 'radiant', 'elastic']], ['Light carried by electromagnetic waves', 'radiant', ['nuclear', 'radiant', 'gravitational', 'electrical']]].map(([h, a, o]) => ({h, opts:o.map(fN), a:o.indexOf(a)})), why:'Mechanical: motion. Electrical: charge flowing in a circuit. Radiant (solar): light carried by electromagnetic waves.'})
+];
+const PARTS_E = [['Tue', 'Tuesday · Forms of Energy', 1, 5, 'Science starter A, B and C'], ['Wed', 'Wednesday · Graph Analysis', 6, 9, 'Starter, with energy graphs'], ['Thu', 'Thursday · Energy Transformations', 10, 15, 'Starter, six before and after pairs'], ['Notes', 'Types of Energy notes', 16, 26, 'From the class slides']];
 
 /* ---------- PRACTICE ENGINE ---------- */
 const partMax = p => p.type === 'rows' ? p.rows.length : p.type === 'num' ? p.blanks.length : p.type === 'multi' && !p.all ? p.pick : 1;
@@ -1789,6 +2255,109 @@ L[23] = box => {
   lines = []; start();
 };
 
+/* ---------- TOPIC E · LEARN LABS (Energy) ---------- */
+
+/* 101 · kinetic or potential: slide a cart along a track and watch the energy trade */
+L[101] = box => {
+  let x = 0;
+  const hf = p => { const d = (50 - p) / 50; return d * d; };
+  const fig = h('div',{class:'stage',style:'padding:4px'}), peV = h('b',{}), keV = h('b',{}), peB = h('i'), keB = h('i'), note = h('div',{class:'c',style:'font-weight:700;min-height:44px'});
+  const paint = () => {
+    const pts = []; for (let p = 0; p <= 100; p += 4) pts.push(`${(20 + p * 2.8).toFixed(1)},${(118 - hf(p) * 88).toFixed(1)}`);
+    const cx = 20 + x * 2.8, cy = 118 - hf(x) * 88, pe = Math.round(hf(x) * 100), ke = 100 - pe;
+    fig.innerHTML = `<svg class="fx" viewBox="0 0 320 140" role="img" aria-label="A cart on a track with ${pe} percent potential energy" data-pe="${pe}" data-ke="${ke}"><line x1="10" x2="310" y1="126" y2="126" stroke="var(--mut)" stroke-width="2"/><polyline points="${pts.join(' ')}" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/><circle cx="${cx.toFixed(1)}" cy="${(cy - 11).toFixed(1)}" r="11" fill="var(--hl)" stroke="var(--ink)" stroke-width="2.5"/></svg>`;
+    peV.textContent = pe + '%'; keV.textContent = ke + '%'; peB.style.width = pe + '%'; keB.style.width = ke + '%';
+    note.textContent = pe === 100 ? 'At the very top the cart is not moving. All of its energy is stored: potential.' : ke === 100 ? 'At the bottom it moves fastest. All of its energy is motion: kinetic.' : pe > 50 ? 'High up: mostly stored (potential), a little moving.' : 'Low and fast: mostly motion (kinetic).';
+  };
+  const sl = slider('Where is the cart?', 0, 100, 1, 0, v => { x = v; paint(); });
+  const verdict = h('div',{class:'work card pad'}, 'Tap an example below.');
+  const ex = shuffle([...sample(KP_K, 3).map(e => [e[0], e[1], 0]), ...sample(KP_P, 3).map(e => [e[0], e[1], 1])]);
+  box.append(rule('<b>Potential</b> energy is stored. <b>Kinetic</b> energy is moving. A cart trades one for the other.'), fig,
+    h('div',{class:'col',style:'gap:6px'}, h('div',{class:'row sp'}, h('span',{class:'lbl'},'🔋 Potential (stored)'), peV), h('div',{class:'meter',style:'height:16px'}, peB), h('div',{class:'row sp'}, h('span',{class:'lbl'},'⚡ Kinetic (moving)'), keV), h('div',{class:'meter',style:'height:16px'}, keB)),
+    note, ...sl.el, chips([['Top', 0], ['Halfway down', 25], ['Bottom', 50], ['Up the far side', 75]], v => { x = v; sl.set(v); paint(); }),
+    h('div',{class:'lbl'},'Kinetic or potential? Tap one'), chips(ex.map(e => [e[0], e]), e => { verdict.innerHTML = `<b>${e[2] ? '🔋 Potential' : '⚡ Kinetic'}.</b> ${e[1]}`; }), verdict);
+  paint();
+};
+
+/* 102 · forms of energy explorer */
+L[102] = box => {
+  const card = h('div',{class:'card pad col c'});
+  const paint = k => {
+    const f = FORMS[k];
+    card.innerHTML = `<div style="font-size:46px;line-height:1">${f.e}</div><div class="big-out" style="font-size:24px">${f.n} energy</div><div class="tag">${f.k === 'K' ? '⚡ Kinetic (moving)' : f.k === 'P' ? '🔋 Potential (stored)' : 'Push or pull'}</div><div>${f.def}</div><div class="hint">Examples: ${f.ex.join(', ')}</div><div class="hint">Comes from: ${f.src}</div>`;
+  };
+  const kin = FORM_ORDER.concat(['wind']).filter(k => FORMS[k].k === 'K'), pot = FORM_ORDER.filter(k => FORMS[k].k === 'P');
+  const map = h('div',{class:'grid2'}, h('div',{class:'card pad col',style:'gap:4px'}, h('b',{},'⚡ Kinetic'), ...kin.map(k => h('div',{class:'hint',style:'color:var(--ink)'}, `${FORMS[k].e} ${FORMS[k].n}`))),
+    h('div',{class:'card pad col',style:'gap:4px'}, h('b',{},'🔋 Potential'), ...pot.map(k => h('div',{class:'hint',style:'color:var(--ink)'}, `${FORMS[k].e} ${FORMS[k].n}`))));
+  box.append(rule('Energy shows up in many <b>forms</b>. Tap one to meet it.'), card, chips(FORM_ORDER.concat(['wind', 'magnetic']).map(k => [`${FORMS[k].e} ${FORMS[k].n}`, k]), paint), h('div',{class:'lbl'},'Which are moving and which are stored?'), map);
+  paint('mechanical');
+};
+
+/* 103 · energy facts: hot particles move faster, and sound needs air */
+L[103] = box => {
+  let temp = 20; const NS = 14, dots = Array.from({length:NS}, (_, i) => ({x:20 + (i % 5) * 58 + rnd(-8, 8), y:22 + Math.floor(i / 5) * 34 + rnd(-6, 6), a:Math.random() * 6.283}));
+  const fig = h('div',{class:'stage',style:'padding:4px'}), say = h('div',{class:'c',style:'font-weight:700;min-height:44px'});
+  const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const spd = () => .4 + temp / 100 * 4.2;
+  const hot = () => Math.round(temp / 100 * 255), col = () => `rgb(${60 + Math.round(temp / 100 * 170)},${110 - Math.round(temp / 100 * 40)},${190 - Math.round(temp / 100 * 150)})`;
+  const draw = () => {
+    fig.innerHTML = `<svg class="fx" viewBox="0 0 320 120" role="img" aria-label="Particles moving at temperature ${temp}" data-temp="${temp}"><rect x="2" y="2" width="316" height="116" rx="10" fill="var(--surf)" stroke="var(--line)" stroke-width="2"/>${dots.map(d => `<line x1="${d.x.toFixed(1)}" y1="${d.y.toFixed(1)}" x2="${(d.x - Math.cos(d.a) * spd() * 4).toFixed(1)}" y2="${(d.y - Math.sin(d.a) * spd() * 4).toFixed(1)}" stroke="${col()}" stroke-width="3" opacity=".45" stroke-linecap="round"/><circle cx="${d.x.toFixed(1)}" cy="${d.y.toFixed(1)}" r="7" fill="${col()}"/>`).join('')}</svg>`;
+    say.textContent = temp < 30 ? 'Cold: the particles creep along slowly.' : temp < 70 ? 'Warmer: the particles move faster.' : 'Hot: the particles zoom around. That is more thermal energy.';
+  };
+  const step = () => { dots.forEach(d => { d.x += Math.cos(d.a) * spd(); d.y += Math.sin(d.a) * spd(); if (d.x < 10 || d.x > 310){ d.a = Math.PI - d.a; d.x = Math.max(10, Math.min(310, d.x)); } if (d.y < 10 || d.y > 110){ d.a = -d.a; d.y = Math.max(10, Math.min(110, d.y)); } }); draw(); };
+  const iv = still ? null : setInterval(step, 60); cleanup = () => { if (iv) clearInterval(iv); };
+  const sl = slider('Temperature', 0, 100, 1, temp, v => { temp = v; draw(); });
+  let air = true;
+  const jar = h('div',{class:'stage',style:'padding:4px'}), jarSay = h('div',{class:'c',style:'font-weight:700;min-height:44px'}), pump = h('button',{class:'btn hlb'});
+  const paintJar = () => {
+    const arcs = air ? [0, 1, 2].map(i => `<path d="M${112 + i * 30} 52q10 12 0 24" fill="none" stroke="var(--d)" stroke-width="3" stroke-linecap="round" opacity="${.9 - i * .25}"/>`).join('') : '';
+    const airDots = air ? Array.from({length:18}, (_, i) => `<circle cx="${96 + (i % 6) * 26 + (i % 2) * 6}" cy="${36 + Math.floor(i / 6) * 26}" r="3" fill="var(--mut)" opacity=".5"/>`).join('') : '';
+    jar.innerHTML = `<svg class="fx" viewBox="0 0 320 130" role="img" aria-label="${air ? 'A bell in air, sound waves reach the ear' : 'A bell in a vacuum, no sound waves'}" data-air="${air ? 1 : 0}"><rect x="84" y="14" width="152" height="98" rx="14" fill="var(--surf)" stroke="var(--ink)" stroke-width="3"/>${airDots}${arcs}<text x="150" y="70" font-size="30" text-anchor="middle">🔔</text><text x="276" y="72" font-size="30" text-anchor="middle">👂</text><text x="36" y="72" font-size="26" text-anchor="middle">🔦</text><path d="M52 66h28" stroke="var(--hl)" stroke-width="4" stroke-dasharray="4 4" stroke-linecap="round"/></svg>`;
+    jarSay.innerHTML = air ? '🔊 The bell shakes the air, and the vibrations carry sound to your ear.' : '🔇 No air to vibrate, so no sound. But light (radiant energy) still crosses a vacuum. That is how sunlight reaches Earth.';
+    pump.textContent = air ? '🫧 Pump the air out' : '💨 Let the air back in';
+  };
+  pump.addEventListener('click', () => { air = !air; paintJar(); });
+  box.append(rule('<b>Thermal energy</b> is the motion of particles. <b>Sound</b> needs matter to travel through.'), fig, say, ...sl.el, chips([['Freezing', 5], ['Room', 30], ['Hot', 85]], v => { temp = v; sl.set(v); draw(); }), h('div',{class:'lbl'},'Can sound cross empty space?'), jar, jarSay, pump,
+    h('div',{class:'work card pad'}, h('div',{html:'The unit of energy is the <b>Joule (J)</b>.'}), h('div',{html:'Most energy on Earth first came from the <b>Sun</b>.'}), h('div',{html:'Energy is never created or destroyed. It <b>changes form</b>.'})));
+  draw(); paintJar();
+};
+
+/* 104 · energy changes */
+L[104] = box => {
+  const chain = h('div',{class:'card pad col c'}), why = h('div',{class:'work card pad'});
+  const badge = k => `<span class="eb"><span class="e">${FORMS[k].e}</span>${FORMS[k].n}</span>`;
+  const paint = c => {
+    const ks = c.mid ? [c.from, c.mid, c.to] : [c.from, c.to];
+    chain.innerHTML = `<div style="font-size:34px;line-height:1">${c.pic}</div><div class="lbl">${c.what}</div><div class="ech">${ks.map(badge).join('<span class="ar">→</span>')}</div>`;
+    why.replaceChildren(h('div',{html:c.why}), h('div',{html:'The <b>total</b> energy stays the same. Some usually leaks out as <b>thermal</b> (heat) energy.'}));
+  };
+  box.append(rule('Energy never disappears. It <b>changes form</b>: a battery, a toaster and a plant each change one form into another.'), chain, why,
+    h('div',{class:'lbl'},'Tap a device'), chips(['apple', 'flash', 'lamp', 'car', 'plant', 'toaster', 'solar', 'dam', 'bow', 'reactor'].map(id => { const c = convById(id); return [`${c.pic}`, c]; }), paint));
+  paint(convById('flash'));
+};
+
+/* 105 · read the graph */
+L[105] = box => {
+  const items = FIX.items, u = 'Calories'; let T = 150; const sel = new Set(); let tt = 2;
+  const fig = h('div',{class:'stage',style:'padding:4px'}), tally = h('div',{class:'work card pad'}), cite = h('div',{class:'hint c',style:'min-height:34px'}), eb = h('div',{class:'row',style:'gap:6px'});
+  const paint = () => {
+    fig.innerHTML = barSVG(items, {unit:u, T, sel});
+    const c = cntAbove(items, T), agree = c >= 4;
+    tally.replaceChildren(h('div',{html:`Claim: “Most of these snacks are above <b>${comma(T)}</b> Calories.”`}), h('div',{html:`${c} of 7 bars are above the line. That is ${agree ? 'more than half' : 'not more than half'}, so you <b>${agree ? 'agree' : 'disagree'}</b>.`}));
+    const side = [...sel].map(i => (items[i].v > T) === agree);
+    cite.innerHTML = sel.size < 2 ? `Tap two bars below to use as evidence (${sel.size} of 2).` : side.every(Boolean) ? `✓ Two pieces of evidence: ${[...sel].map(i => `${items[i].n} (${items[i].v})`).join(' and ')}. They back up your ${agree ? 'agree' : 'disagree'}.` : 'Those bars do not back up your answer. Pick bars that are on the same side as your answer.';
+    eb.querySelectorAll('button').forEach((b, i) => b.classList.toggle('sel', sel.has(i)));
+  };
+  items.forEach((it, i) => eb.append(h('button',{class:'chip',style:'min-height:34px;font-size:14px',onclick:() => { if (sel.has(i)) sel.delete(i); else { if (sel.size >= 2) sel.delete([...sel][0]); sel.add(i); } paint(); }}, it.n)));
+  const sl = slider('Claim line (Calories)', 0, 400, 5, T, v => { T = v; paint(); });
+  const E = 64, k = 4, line = h('div',{class:'stage',style:'padding:4px',html:lineSVG(E, k)}), read = h('div',{class:'work card pad'});
+  const paintLine = () => read.replaceChildren(h('div',{html:`At <b>${tt} s</b>: PE = <b>${peAt(E, k, tt)} J</b>, KE = <b>${keAt(E, k, tt)} J</b>`}), h('div',{html:`${peAt(E, k, tt)} + ${keAt(E, k, tt)} = <b>${E} J</b>. The total never changes.`}));
+  const sl2 = slider('Seconds falling', 0, 4, 1, tt, v => { tt = v; paintLine(); });
+  box.append(rule('Back up a claim with <b>two data points</b> from the graph. “Most” means more than half.'), fig, ...sl.el, tally, h('div',{class:'lbl'},'Pick two bars as evidence'), eb, cite,
+    h('div',{class:'lbl'},'A falling object: PE trades for KE'), line, ...sl2.el, read);
+  paint(); paintLine();
+};
+
 /* ---------- FLASH CARDS ---------- */
 const CARDS_C = [
   [1,'Add a positive','Hop <b>right</b> ➡️ on the number line.'],
@@ -2043,6 +2612,268 @@ const GAMES_D = [
   {id:'dcards', e:'🃏', name:'Flash Cards', d:'Flip. Swipe. Learn.', u:'x', custom:cardsGame}
 ];
 
+/* ---------- TOPIC E · GAMES ---------- */
+function gmKP(){
+  const kin = Math.random() < .5, [txt, why] = pick(kin ? KP_K : KP_P);
+  return {prompt:`🎢 <span class="exs">${txt}</span>`, choices:KPO.slice(), answer:kin ? 0 : 1, cols:2, big:true, why, val:kin ? 0 : 1};
+}
+function gmForm(){
+  const k = pick(FORM_ORDER), all = formOpts(k, 4).map(x => FORMS[x].e + ' ' + FORMS[x].n);
+  return {prompt:`💡 <span class="exs">${pick(SCENES[k])}</span>`, choices:all, answer:all.indexOf(FORMS[k].e + ' ' + FORMS[k].n), cols:2, why:`${FORMS[k].n}: ${FORMS[k].def}`, val:k};
+}
+function gmSwap(){
+  const c = pick(CONV.filter(x => !x.mid)), right = pairTxt(c), pool = shuffle(CONV.filter(x => !x.mid && pairTxt(x) !== right && x.from !== c.from).map(pairTxt)), wrongs = [...new Set(pool)].slice(0, 3), all = shuffle([right, ...wrongs]);
+  return {prompt:`🔄 <span class="exs">${c.what}</span>`, choices:all, answer:all.indexOf(right), cols:1, why:c.why, val:right};
+}
+const GAMES_E = [
+  {id:'ekp', e:'🎢', name:'Move or Store', d:'Kinetic or potential? 45 seconds', u:'w', skill:101, time:45, par:12, gen:gmKP, how:'Is it moving (kinetic) or storing energy (potential)? Go fast!'},
+  {id:'ematch', e:'🧩', name:'Word Match', d:'Match the energy words', u:'x', custom:matchGame},
+  {id:'esteps', e:'🪜', name:'Step Sorter', d:'Sun to bike, in order', u:'d', custom:stepGame},
+  {id:'eform', e:'💡', name:'Name That Form', d:'Which form of energy?', u:'x', skill:102, rounds:8, par:8, gen:gmForm, how:'Pick the form of energy shown in each scene. 8 rounds.'},
+  {id:'eswap', e:'🔄', name:'Energy Swap', d:'From → to', u:'d', skill:104, rounds:8, par:8, gen:gmSwap, how:'Pick the energy change that matches. 8 rounds.'},
+  {id:'ecards', e:'🃏', name:'Flash Cards', d:'Flip. Swipe. Learn.', u:'w', custom:cardsGame}
+];
+
+/* ---------- DAILY PUZZLES: one of each kind per day, built from the week's lessons ---------- */
+const PZ_KINDS = [
+  ['conn', 'Connections', '🧩', 'Sort 16 tiles into 4 hidden groups'],
+  ['word', 'Term Guess', '🔤', 'Guess the science word in 6 tries'],
+  ['cross', 'Mini Crossword', '✏️', 'Fill in the grid from the clues'],
+  ['chain', 'Energy Chain', '🔗', 'Fill in the energy forms']
+];
+const PZ_OFF = {conn:0, word:3, cross:1, chain:5};
+const dayNum = ds => Math.floor(Date.parse(ds + 'T12:00:00Z') / 864e5);
+
+/* ----- Week 7 · Energy and transformations ----- */
+const PZ_CONN = [
+  [['Chemical energy', ['Battery', 'Sugar', 'Gasoline', 'Firewood']], ['Thermal energy', ['Hot cocoa', 'Boiling water', 'Warm oven', 'Hot sidewalk']], ['Radiant energy', ['Sunlight', 'Flashlight beam', 'Lamp light', 'Starlight']], ['Sound energy', ['Thunder', 'Drum beat', 'Whistle', 'Barking']]],
+  [['Kinetic: moving', ['Rolling ball', 'Falling raindrop', 'Sprinting kid', 'Spinning fan']], ['Elastic energy', ['Stretched rubber band', 'Compressed spring', 'Drawn bow', 'Bent diving board']], ['Gravitational energy', ['Book on a shelf', 'Boulder on a cliff', 'Skier at hilltop', 'Apple on a branch']], ['Chemical energy', ['Battery', 'Candy bar', 'Gasoline', 'Firewood']]],
+  [['Electrical → light', ['Lamp', 'LED bulb', 'Night light', 'String lights']], ['Electrical → heat', ['Toaster', 'Iron', 'Electric stove', 'Heating pad']], ['Electrical → sound', ['Speaker', 'Doorbell', 'Headphones', 'Radio']], ['Electrical → motion', ['Blender', 'Electric fan', 'Washing machine', 'Power drill']]],
+  [['Fuels you burn', ['Coal', 'Natural gas', 'Gasoline', 'Firewood']], ['Foods', ['Pasta', 'Banana', 'Peanut butter', 'Cereal']], ['Renewable energy makers', ['Wind turbine', 'Solar panel', 'Hydroelectric dam', 'Geothermal plant']], ['Nuclear energy words', ['Uranium', 'Fission', 'Reactor core', 'Atom’s nucleus']]],
+  [['Potential-energy words', ['Stored', 'Position', 'Height', 'Waiting']], ['Kinetic-energy words', ['Moving', 'Speed', 'Flowing', 'Rolling']], ['Thermal-energy words', ['Heat', 'Temperature', 'Particles', 'Warm']], ['Energy basics', ['Joule', 'Work', 'Change', 'Transfer']]],
+  [['Chemical → mechanical', ['Car engine', 'Lawn mower', 'Muscles lifting', 'Motorcycle']], ['Radiant → chemical', ['Photosynthesis', 'Leaf in sunlight', 'Growing seedling', 'Algae in a pond']], ['Gravitational → mechanical', ['Waterfall', 'Roller coaster drop', 'Skier going downhill', 'Falling apple']], ['Elastic → mechanical', ['Slingshot', 'Bow and arrow', 'Pogo stick', 'Wind-up toy']]],
+  [['Mechanical energy', ['Kicking a ball', 'Shooting a basket', 'Swinging a bat', 'Throwing a football']], ['Sound energy', ['Yelling', 'Plucking a guitar', 'Clapping', 'Humming']], ['Thermal energy', ['Steaming soup', 'Hot coffee', 'Heated pan', 'Warm bath']], ['Radiant energy', ['Sunbeam', 'Laser pointer', 'Moonlight', 'Flashlight beam']]],
+  [['Chemical (stored)', ['Candy', 'Gasoline', 'Battery', 'Firewood']], ['Elastic (stored)', ['Rubber band', 'Spring', 'Bow', 'Trampoline']], ['Gravitational (stored)', ['Boulder', 'Book on a shelf', 'Diver on a platform', 'Chandelier']], ['Nuclear (stored)', ['Uranium atom', 'Plutonium', 'Atomic nucleus', 'Sun’s core']]]
+].map(g => ({groups:g}));
+
+const PZ_WORD = [
+  ['JOULE', 'The unit that measures energy'], ['ENERGY', 'The ability to do work or cause change'], ['KINETIC', 'Energy of motion'], ['THERMAL', 'Heat energy'], ['NUCLEAR', 'Stored in the nucleus of an atom'],
+  ['CHEMICAL', 'Stored in food, batteries and fuel'], ['RADIANT', 'Light energy that travels in waves'], ['ELASTIC', 'Stored in a stretched rubber band'], ['SOUND', 'Energy that cannot cross a vacuum'], ['SOLAR', 'Energy from the Sun'],
+  ['TURBINE', 'Wind spins this to make electricity'], ['BATTERY', 'Stores chemical energy to make electricity'], ['SPRING', 'Compress it and it stores elastic energy'], ['MOTION', 'Kinetic energy comes from this'], ['STORED', 'What potential energy is'],
+  ['HEIGHT', 'More of this means more gravitational energy'], ['ATOM', 'Nuclear energy is stored in its nucleus'], ['PLANT', 'It turns sunlight into chemical energy'], ['CIRCUIT', 'A path electrical energy flows around'], ['VACUUM', 'Empty space where sound cannot travel'],
+  ['TOASTER', 'Changes electrical energy into heat'], ['LAMP', 'Changes electrical energy into light'], ['HEAT', 'Thermal energy moving from warm to cool'], ['FOOD', 'Your body gets chemical energy from it'], ['MAGNET', 'Pushes or pulls without touching'],
+  ['GRAVITY', 'Pulls things toward Earth'], ['POTENTIAL', 'Stored energy'], ['SPEED', 'Go faster and your kinetic energy rises'], ['WAVE', 'Light and sound both travel this way'], ['FUEL', 'Burned to release chemical energy'], ['CURRENT', 'Flow of electric charge']
+];
+
+/* mini crosswords: [word, row, col, A or D] */
+const PZ_XW = [[["THERMAL", 4, 0, "A"], ["FUEL", 1, 6, "D"], ["HEAT", 4, 1, "D"], ["WAVE", 1, 2, "D"], ["ATOM", 4, 5, "D"]], [["NUCLEAR", 6, 0, "A"], ["JOULE", 2, 4, "D"], ["KINETIC", 0, 2, "D"], ["SOLAR", 2, 6, "D"], ["TURBINE", 1, 0, "D"]], [["CHEMICAL", 4, 0, "A"], ["LAMP", 3, 6, "D"], ["STORED", 0, 2, "D"], ["CIRCUIT", 1, 0, "D"], ["HEIGHT", 2, 4, "D"]], [["RADIANT", 5, 0, "A"], ["HEAT", 3, 4, "D"], ["SOUND", 1, 2, "D"], ["BATTERY", 0, 0, "D"], ["LIGHT", 1, 6, "D"]], [["ELASTIC", 3, 0, "A"], ["SPEED", 3, 3, "D"], ["ENERGY", 1, 0, "D"], ["VACUUM", 1, 6, "D"], ["HEAT", 0, 4, "D"]], [["CIRCUIT", 5, 0, "A"], ["BATTERY", 0, 2, "D"], ["VACUUM", 1, 4, "D"], ["CHEMICAL", 0, 0, "D"], ["PLANT", 1, 6, "D"]], [["TURBINE", 1, 0, "A"], ["ENERGY", 1, 6, "D"], ["STORED", 0, 0, "D"], ["RADIANT", 1, 2, "D"], ["LIGHT", 0, 4, "D"]], [["GRAVITY", 6, 0, "A"], ["ENERGY", 2, 0, "D"], ["KINETIC", 1, 4, "D"], ["BATTERY", 0, 6, "D"], ["STEAM", 3, 2, "D"]]];
+const XW_CLUE = {"THERMAL": "Heat energy", "FUEL": "Burned to release chemical energy", "HEAT": "Thermal energy moving from warm to cool", "WAVE": "Light and sound travel as this", "ATOM": "Tiny particle with a nucleus", "NUCLEAR": "Energy stored in the nucleus of an atom", "JOULE": "Unit used to measure energy", "KINETIC": "Energy of motion", "SOLAR": "Energy from the Sun", "TURBINE": "Wind spins this to make electricity", "CHEMICAL": "Energy stored in food, fuel and batteries", "LAMP": "Changes electrical energy into light", "STORED": "What potential energy is", "CIRCUIT": "Loop that electrical energy flows around", "HEIGHT": "Higher means more gravitational energy", "RADIANT": "Light energy carried by waves", "SOUND": "Vibrations you can hear", "BATTERY": "Stores chemical energy to power a device", "LIGHT": "Radiant energy you can see", "ELASTIC": "Stretched rubber bands store this energy", "SPEED": "More of this means more kinetic energy", "ENERGY": "Ability to do work or cause change", "VACUUM": "Empty space where sound cannot travel", "PLANT": "Uses photosynthesis to make sugars", "GRAVITY": "Pulls objects toward Earth", "STEAM": "Hot water vapor that spins turbines"};
+
+/* energy chains: nodes [emoji, label, form]; hide lists the nodes she fills in; notes explain each link */
+const PZ_CHAIN = [
+  {t:'Sunlight to a bike stop', n:[['☀️', 'Sunlight', 'radiant'], ['🌱', 'Plant sugars', 'chemical'], ['🚴', 'Cyclist pedaling', 'mechanical'], ['🛑', 'Warm brake pads', 'thermal']], hide:[1, 3], notes:['Plants use photosynthesis to store sunlight as chemical energy.', 'Your muscles turn chemical energy into motion.', 'Braking rubs the pads, and motion becomes thermal energy.']},
+  {t:'A flashlight', n:[['🔋', 'Fresh battery', 'chemical'], ['🔌', 'Wires in the circuit', 'electrical'], ['💡', 'Glowing bulb', 'radiant'], ['🌡️', 'Warm bulb', 'thermal']], hide:[1, 2], notes:['The battery’s chemical energy pushes charge through the wires.', 'The bulb turns electrical energy into light.', 'Some energy always leaks out as heat.']},
+  {t:'A hydroelectric dam', n:[['💧', 'Water behind the dam', 'gravitational'], ['🌊', 'Rushing water', 'mechanical'], ['⚙️', 'Turning generator', 'electrical'], ['🏙️', 'City lights', 'radiant']], hide:[1, 3], notes:['High water stores gravitational energy. Falling turns it into motion.', 'The moving water spins a turbine and generator that make electrical energy.', 'Lights turn electrical energy into light.']},
+  {t:'A nuclear power plant', n:[['☢️', 'Uranium atoms', 'nuclear'], ['♨️', 'Hot steam', 'thermal'], ['🌀', 'Spinning turbine', 'mechanical'], ['⚡', 'Power lines', 'electrical']], hide:[1, 2], notes:['Splitting atoms releases nuclear energy as heat.', 'Steam pushes the turbine blades, so heat becomes motion.', 'The generator turns motion into electrical energy.']},
+  {t:'A solar speaker', n:[['☀️', 'Sunlight', 'radiant'], ['🔆', 'Solar panel and wires', 'electrical'], ['🔊', 'Speaker', 'sound']], hide:[1, 2], notes:['A solar panel turns radiant energy into electrical energy.', 'The speaker shakes with the current, and the vibrations are sound.']},
+  {t:'A wind-up toy', n:[['🔑', 'Turning the key', 'mechanical'], ['🌀', 'Tightly wound spring', 'elastic'], ['🧸', 'Toy rolling along', 'mechanical'], ['🔊', 'Whirring noise', 'sound']], hide:[1, 3], notes:['Winding squeezes the spring and stores elastic energy.', 'The spring unwinds and pushes the toy along.', 'The moving parts vibrate the air and make sound.']},
+  {t:'A toaster', n:[['🔌', 'Wall outlet', 'electrical'], ['🟧', 'Hot coils', 'thermal'], ['🌟', 'Orange glow', 'radiant']], hide:[1, 2], notes:['Electrical energy flowing through the coils makes them hot.', 'Very hot coils glow, giving off light.']},
+  {t:'A roller coaster', n:[['🎢', 'Cart at the top', 'gravitational'], ['💨', 'Cart zooming down', 'mechanical'], ['🛑', 'Warm brakes', 'thermal']], hide:[0, 2], notes:['Rolling down trades stored height energy for motion.', 'Brakes rub, and motion turns into thermal energy.']},
+  {t:'A bow and arrow', n:[['💪', 'Archer pulling back', 'mechanical'], ['🏹', 'Drawn bow', 'elastic'], ['➡️', 'Flying arrow', 'mechanical'], ['🌡️', 'Warm target', 'thermal']], hide:[1, 3], notes:['Bending the bow stores elastic energy.', 'Letting go turns that stored energy into motion.', 'The arrow stops and its motion becomes thermal energy.']},
+  {t:'A campfire', n:[['🪵', 'Firewood', 'chemical'], ['🔥', 'Burning flames', 'thermal'], ['🌟', 'Glow you can see', 'radiant']], hide:[1, 2], notes:['Burning breaks particles apart and releases thermal energy.', 'Hot flames also give off light.']},
+  {t:'Eating lunch', n:[['🥪', 'Sandwich', 'chemical'], ['🏃', 'Runner at recess', 'mechanical'], ['🥵', 'Warm, sweaty runner', 'thermal']], hide:[0, 2], notes:['Your body turns the sandwich’s chemical energy into motion.', 'Some energy always becomes thermal energy.']}
+];
+const CHAIN_FORMS = ['chemical', 'electrical', 'gravitational', 'mechanical', 'nuclear', 'radiant', 'sound', 'thermal', 'elastic'];
+
+const PZ_PACKS = {
+  sci:{name:'Week 7 · Energy', blurb:'Kinetic and potential energy, forms of energy and energy changes.', conn:PZ_CONN, word:PZ_WORD, cross:PZ_XW, chain:PZ_CHAIN}
+};
+const pzPick = (pack, kind, ds) => { const b = pack[kind]; return b[((dayNum(ds) + PZ_OFF[kind]) % b.length + b.length) % b.length]; };
+
+/* ----- shared keyboard ----- */
+function pzKeys(onKey, extra){
+  const rows = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'], map = {}, el = h('div',{class:'kb'});
+  rows.forEach((r, i) => { const row = h('div',{class:'kbr'}); if (i === 2 && extra && extra.enter) row.append(h('button',{class:'k wide','data-k':'ENTER',onclick:() => onKey('ENTER')}, 'Enter')); [...r].forEach(ch => { const b = h('button',{class:'k','data-k':ch,onclick:() => onKey(ch)}, ch); map[ch] = b; row.append(b); }); if (i === 2) row.append(h('button',{class:'k wide','data-k':'BACK','aria-label':'Backspace',onclick:() => onKey('BACK')}, '⌫')); el.append(row); });
+  return {el, map};
+}
+function pzListen(onKey){
+  const kd = e => { if (e.metaKey || e.ctrlKey || e.altKey) return; const k = e.key; if (/^[a-zA-Z]$/.test(k)) onKey(k.toUpperCase()); else if (k === 'Backspace') onKey('BACK'); else if (k === 'Enter'){ e.preventDefault(); onKey('ENTER'); } };
+  document.addEventListener('keydown', kd); cleanup = () => document.removeEventListener('keydown', kd);
+}
+
+/* ----- Connections ----- */
+function playConn(box, P, done){
+  const groups = P.groups.map((g, i) => ({name:g[0], items:g[1], lv:i}));
+  let tiles = shuffle(groups.flatMap(g => g.items.map(t => ({t, g:g.lv})))), sel = [], solved = [], lives = 4, over = false;
+  const area = h('div',{class:'col'});
+  const finish = win => {
+    over = true; groups.forEach(g => { if (!solved.includes(g)) solved.push(g); }); solved.sort((a, b) => a.lv - b.lv); sel = [];
+    paint(); done(win, h('div',{class:'hint'}, win ? 'You found every group.' : 'The rest of the groups are shown above.'));
+  };
+  const paint = () => {
+    const free = tiles.filter(x => !solved.some(g => g.lv === x.g));
+    area.replaceChildren(
+      h('div',{class:'row sp'}, h('span',{class:'hint'}, over ? '' : 'Pick 4 that belong together.'), h('span',{class:'lives','aria-label':lives + ' mistakes left'}, '●'.repeat(lives) + '○'.repeat(4 - lives))),
+      ...solved.map(g => h('div',{class:'cn-row c' + g.lv}, h('b',{}, g.name), h('span',{}, g.items.join(' · ')))),
+      free.length ? h('div',{class:'cn-grid'}, free.map(x => h('button',{class:'cn-t' + (sel.includes(x) ? ' sel' : ''),'aria-pressed':sel.includes(x) ? 'true' : 'false',onclick:() => { if (over) return; const i = sel.indexOf(x); if (i >= 0) sel.splice(i, 1); else if (sel.length < 4) sel.push(x); paint(); }}, x.t))) : null,
+      over ? null : h('div',{class:'grid2'}, h('button',{class:'btn ghost',onclick:() => { tiles = shuffle(tiles); paint(); }}, 'Shuffle'), h('button',{class:'btn ghost',onclick:() => { sel = []; paint(); }}, 'Deselect all')),
+      over ? null : h('button',{class:'btn hlb',disabled:sel.length !== 4,onclick:submit}, 'Submit'));
+  };
+  const submit = () => {
+    if (sel.length !== 4 || over) return;
+    const cnt = {}; sel.forEach(x => cnt[x.g] = (cnt[x.g] || 0) + 1); const top = Math.max(...Object.values(cnt)), lv = +Object.keys(cnt).find(k => cnt[k] === top);
+    if (top === 4){ solved.push(groups[lv]); sel = []; if (solved.length === 4) return finish(true); toast('Group found!'); paint(); }
+    else { lives--; toast(top === 3 ? 'One away!' : 'Not a group'); sel = []; if (lives <= 0) return finish(false); paint(); }
+  };
+  box.append(area); paint();
+}
+
+/* ----- Term Guess (Wordle-style) ----- */
+function playWord(box, P, done){
+  const word = P[0].toUpperCase(), n = word.length, MAX = 6; let rows = [], cur = '', over = false;
+  const grid = h('div',{class:'wd-grid',style:`grid-template-columns:repeat(${n},1fr);max-width:${Math.min(n * 44, 320)}px`}), hint = h('div',{class:'hint c'}, `${n} letters · Clue: ${P[1]}`), kb = pzKeys(key, {enter:true});
+  const score = g => { const res = Array(n).fill('x'), left = {}; [...word].forEach((c, i) => { if (g[i] === c) res[i] = 'g'; else left[c] = (left[c] || 0) + 1; }); [...g].forEach((c, i) => { if (res[i] !== 'g' && left[c]){ res[i] = 'y'; left[c]--; } }); return res; };
+  const rank = {x:1, y:2, g:3};
+  function paint(){
+    const cells = [];
+    for (let r = 0; r < MAX; r++) for (let c = 0; c < n; c++){ const row = rows[r], ch = row ? row.g[c] : r === rows.length && !over ? (cur[c] || '') : '', st = row ? row.res[c] : ''; cells.push(h('div',{class:'wd-c' + (st ? ' ' + st : '') + (r === rows.length && !over && ch ? ' fill' : '')}, ch)); }
+    grid.replaceChildren(...cells);
+    Object.values(kb.map).forEach(b => { b.classList.remove('g', 'y', 'x'); });
+    rows.forEach(row => [...row.g].forEach((ch, i) => { const b = kb.map[ch], cl = ['', 'x', 'y', 'g'][Math.max(rank[row.res[i]], ['', 'x', 'y', 'g'].findIndex((_, j) => b.classList.contains(['', 'x', 'y', 'g'][j])) ) ]; const have = ['g', 'y', 'x'].find(s => b.classList.contains(s)); if (!have || rank[row.res[i]] > rank[have]){ if (have) b.classList.remove(have); b.classList.add(row.res[i]); } }));
+    if (rows.length >= 3 && !over) hint.textContent = `${n} letters · Clue: ${P[1]} · starts with ${word[0]}`;
+  }
+  function key(k){
+    if (over) return;
+    if (k === 'BACK'){ cur = cur.slice(0, -1); paint(); }
+    else if (k === 'ENTER'){
+      if (cur.length < n){ toast(`Need ${n} letters`); return; }
+      const res = score(cur); rows.push({g:cur, res}); const win = cur === word; cur = '';
+      if (win || rows.length >= MAX){ over = true; paint(); done(win, h('div',{class:'col c'}, h('div',{class:'big-out'}, word), h('div',{class:'hint'}, P[1] + (win ? ` · solved in ${rows.length}` : '')))); } else paint();
+    } else if (cur.length < n){ cur += k; paint(); }
+  }
+  pzListen(key);
+  box.append(hint, h('div',{class:'row',style:'justify-content:center'}, grid), kb.el); paint();
+}
+
+/* ----- Mini crossword ----- */
+function buildXW(X){
+  const cells = {}, words = X.map(([w, r, c, d]) => ({w, r, c, d, cells:[...w].map((ch, i) => d === 'A' ? [r, c + i] : [r + i, c])}));
+  words.forEach(wd => wd.cells.forEach(([r, c], i) => { const k = r + ',' + c; (cells[k] = cells[k] || {r, c, ch:wd.w[i], ws:[]}).ws.push(wd); }));
+  const list = Object.values(cells).sort((a, b) => a.r - b.r || a.c - b.c); let n = 0;
+  list.forEach(ce => { const st = ce.ws.filter(wd => wd.cells[0][0] === ce.r && wd.cells[0][1] === ce.c); if (st.length){ ce.n = ++n; st.forEach(wd => wd.n = ce.n); } });
+  return {cells, words, list, R:Math.max(...list.map(k => k.r)) + 1, C:Math.max(...list.map(k => k.c)) + 1};
+}
+function playCross(box, P, done){
+  const X = buildXW(P), val = {}, bad = new Set(); let hints = 0, over = false, cur = X.words.slice().sort((a, b) => a.n - b.n || (a.d === 'A' ? -1 : 1))[0], at = 0;
+  const key = (r, c) => r + ',' + c, cellEls = {}, clueBar = h('div',{class:'cw-clue'}), kb = pzKeys(onKey);
+  const grid = h('div',{class:'cw-grid',style:`grid-template-columns:repeat(${X.C},1fr);max-width:${Math.min(X.C * 38, 300)}px`});
+  for (let r = 0; r < X.R; r++) for (let c = 0; c < X.C; c++){
+    const ce = X.cells[key(r, c)];
+    if (!ce){ grid.append(h('div',{class:'cw-b'})); continue; }
+    const b = h('button',{class:'cw-c','data-r':r,'data-c':c,'aria-label':`Row ${r + 1}, column ${c + 1}`,onclick:() => { if (over) return; const here = cur.cells.some(p => p[0] === r && p[1] === c); const other = ce.ws.find(w => w !== cur); if (here && other){ cur = other; } else if (!here){ cur = ce.ws.find(w => w.d === cur.d) || ce.ws[0]; } at = cur.cells.findIndex(p => p[0] === r && p[1] === c); paint(); }}, ce.n ? h('i',{}, ce.n) : null, h('span',{}));
+    cellEls[key(r, c)] = b; grid.append(b);
+  }
+  const lists = h('div',{class:'cw-lists'}), cl = wd => `${wd.n}${wd.d === 'A' ? ' Across' : ' Down'}`;
+  const wordClue = wd => `${cl(wd)}: ${XW_CLUE[wd.w]} (${wd.w.length})`;
+  const pickWord = wd => { if (over) return; cur = wd; const k = wd.cells.findIndex(p => !val[key(p[0], p[1])]); at = k < 0 ? 0 : k; paint(); };
+  ['A', 'D'].forEach(d => lists.append(h('div',{class:'col',style:'gap:4px'}, h('div',{class:'lbl'}, d === 'A' ? 'Across' : 'Down'), ...X.words.filter(w => w.d === d).sort((a, b) => a.n - b.n).map(wd => h('button',{class:'cw-cl','data-w':wd.w,onclick:() => pickWord(wd)}, h('b',{}, wd.n + '. '), XW_CLUE[wd.w] + ` (${wd.w.length})`)))));
+  function paint(){
+    const act = new Set(cur.cells.map(p => key(p[0], p[1]))), here = key(...cur.cells[at]);
+    Object.entries(cellEls).forEach(([k, b]) => { b.lastChild.textContent = val[k] || ''; b.classList.toggle('in', act.has(k)); b.classList.toggle('on', k === here); b.classList.toggle('bad', bad.has(k)); });
+    clueBar.textContent = wordClue(cur);
+    lists.querySelectorAll('.cw-cl').forEach(b => b.classList.toggle('on', b.dataset.w === cur.w));
+  }
+  function check(){
+    X.list.forEach(ce => { const k = key(ce.r, ce.c); if (val[k] && val[k] !== ce.ch) bad.add(k); else bad.delete(k); });
+    if (X.list.every(ce => val[key(ce.r, ce.c)] === ce.ch)){ over = true; paint(); return done(true, h('div',{class:'hint'}, hints ? `Solved with ${hints} hint${hints > 1 ? 's' : ''}.` : 'Solved with no hints!')); }
+    paint();
+  }
+  function onKey(k){
+    if (over) return;
+    const kk = key(...cur.cells[at]);
+    if (k === 'BACK'){ if (val[kk]) delete val[kk]; else if (at > 0){ at--; delete val[key(...cur.cells[at])]; } bad.delete(kk); paint(); return; }
+    if (k === 'ENTER') return;
+    val[kk] = k; bad.delete(kk); if (at < cur.cells.length - 1) at++; paint();
+    if (X.list.every(ce => val[key(ce.r, ce.c)])) check();
+  }
+  pzListen(onKey);
+  const hintBtn = h('button',{class:'btn ghost',onclick:() => { if (over || hints >= 3){ toast('No hints left'); return; } const ce = X.cells[key(...cur.cells[at])]; val[key(ce.r, ce.c)] = ce.ch; hints++; hintBtn.textContent = `Hint (${3 - hints} left)`; paint(); if (X.list.every(c2 => val[key(c2.r, c2.c)])) check(); }}, 'Hint (3 left)');
+  box.append(clueBar, h('div',{class:'row',style:'justify-content:center'}, grid), kb.el, h('div',{class:'grid2'}, h('button',{class:'btn hlb',onclick:check},'Check'), hintBtn), lists); paint();
+}
+
+/* ----- Energy Chain ----- */
+function playChain(box, P, done){
+  const fill = {}; P.hide.forEach(i => fill[i] = null); const state = {}; let tries = 4, over = false, act = P.hide[0];
+  const list = h('div',{class:'col',style:'gap:4px'}), msg = h('div',{class:'hint c'}, `Fill each ? with the form of energy. You have ${tries} checks.`), pal = h('div',{class:'ch-pal'});
+  const paint = () => {
+    list.replaceChildren(...P.n.flatMap((nd, i) => {
+      const hid = P.hide.includes(i), f = fill[i], st = state[i];
+      const row = h('div',{class:'ch-row'}, h('span',{class:'em'}, nd[0]), h('span',{class:'lab'}, nd[1]),
+        hid ? h('button',{class:'ch-slot' + (act === i && !over ? ' act' : '') + (st ? ' ' + st : ''),'data-i':i,disabled:over || st === 'good',onclick:() => { act = i; paint(); }}, f ? FORMS[f].e + ' ' + FORMS[f].n : '?') : h('span',{class:'ch-fix'}, FORMS[nd[2]].e + ' ' + FORMS[nd[2]].n));
+      return [row, i < P.n.length - 1 ? h('div',{class:'ch-arrow'}, h('span',{}, '↓'), over ? h('small',{}, P.notes[i]) : null) : null];
+    }).filter(Boolean));
+    pal.querySelectorAll('button').forEach(b => b.disabled = over);
+  };
+  CHAIN_FORMS.forEach(k => pal.append(h('button',{class:'ch-p','data-f':k,onclick:() => { if (over || act == null || state[act] === 'good') return; fill[act] = k; state[act] = ''; const nxt = P.hide.find(i => i !== act && state[i] !== 'good' && !fill[i]); if (nxt != null) act = nxt; paint(); }}, FORMS[k].e + ' ' + FORMS[k].n)));
+  const check = h('button',{class:'btn hlb',onclick:() => {
+    if (over) return; if (P.hide.some(i => !fill[i])){ toast('Fill every ? first'); return; }
+    let all = true; P.hide.forEach(i => { const ok = fill[i] === P.n[i][2]; state[i] = ok ? 'good' : 'bad'; if (!ok) all = false; });
+    tries--; if (all || tries <= 0){ over = true; P.hide.forEach(i => { fill[i] = P.n[i][2]; state[i] = 'good'; }); paint(); check.hidden = true; done(all, h('div',{class:'hint'}, all ? `Solved with ${4 - tries} check${4 - tries > 1 ? 's' : ''}.` : 'The answers are filled in above, with the reason for each change.')); }
+    else { msg.textContent = `Not yet. Green ones are right. ${tries} check${tries > 1 ? 's' : ''} left.`; P.hide.forEach(i => { if (state[i] === 'bad'){ fill[i] = null; } }); act = P.hide.find(i => state[i] !== 'good'); paint(); }
+  }}, 'Check');
+  box.append(h('div',{class:'c'}, h('b',{style:'font:600 17px var(--fd)'}, P.t)), msg, list, h('div',{class:'lbl'},'Forms of energy'), pal, check); paint();
+}
+
+/* ----- the Puzzles tab ----- */
+const pzState = () => (S.pz = S.pz || {done:{}, streak:0, last:'', best:0});
+const pzLive = () => { const z = pzState(), t = dayStr(); return z.last && dayGap(z.last, t) <= 1 ? z.streak : 0; };
+function pzRecord(ds, kind, win, extra){
+  const z = pzState(), k = ds + '|' + kind, prev = z.done[k], today = dayStr(); if (prev && prev.win) return null;
+  z.done[k] = Object.assign({win}, extra || {}); let msg = '';
+  if (win){
+    xp(ds === today ? 20 : 8); msg = ds === today ? '+20 XP' : '+8 XP';
+    if (ds === today && z.last !== today){ z.streak = z.last && dayGap(z.last, today) === 1 ? z.streak + 1 : 1; z.last = today; z.best = Math.max(z.best || 0, z.streak); S.fl.hay = Math.min(30, S.fl.hay + 1); msg += ` · 🔥 ${z.streak}-day puzzle streak · +1 hay`; }
+  }
+  save(); return msg;
+}
+VIEWS.puzzles = v => {
+  const pack = PZ_PACKS[S.subject || 'math'];
+  if (!pack){
+    v.append(h('div',{class:'card pad col c'}, h('div',{style:'font-size:44px'}, '🧩'), h('h2',{style:'font-size:22px'}, 'Puzzles for this class are coming'), h('div',{}, 'Daily puzzles use the lessons from one class. Switch to Adv Science to play this week’s set.'),
+      h('button',{class:'btn hlb',onclick:() => { S.subject = 'sci'; save(); applySubject(); go('puzzles'); }}, '🔬 Switch to Adv Science')));
+    return;
+  }
+  const today = dayStr(); let day = today;
+  const days = Array.from({length:7}, (_, i) => { const d = new Date(); d.setDate(d.getDate() - i); return dayStr(d); });
+  const dlabel = (ds, i) => i === 0 ? 'Today' : i === 1 ? 'Yest.' : new Date(ds + 'T12:00:00').toLocaleDateString('en-US', {weekday:'short'});
+  const home = () => {
+    if (cleanup){ cleanup(); cleanup = null; }
+    const z = pzState(), solved = PZ_KINDS.filter(([k]) => (z.done[day + '|' + k] || {}).win).length, sd = new Date(day + 'T12:00:00');
+    v.replaceChildren(
+      h('div',{class:'card pad col'}, h('div',{class:'row sp',style:'flex-wrap:nowrap'}, h('div',{}, h('b',{style:'font:600 18px var(--fd)'}, 'Daily puzzles'), h('div',{class:'hint'}, pack.name + ' · ' + pack.blurb)), h('span',{style:'font-size:30px'}, '🧩')),
+        h('div',{class:'grid2'}, h('div',{class:'card pad c'}, h('div',{class:'lbl'},'Puzzle streak'), h('b',{style:'font:600 26px var(--fd)'}, '🔥 ' + pzLive())), h('div',{class:'card pad c'}, h('div',{class:'lbl'}, day === today ? 'Solved today' : 'Solved that day'), h('b',{style:'font:600 26px var(--fd)'}, `${solved}/4`))),
+        h('div',{class:'hint'}, 'Solve any puzzle today to keep your streak. Older days are for practice: +8 XP the first time you solve one.')),
+      seg(days.map((d, i) => [d, dlabel(d, i)]), day, k => { day = k; home(); }),
+      h('div',{class:'lbl'}, sd.toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric'})),
+      ...PZ_KINDS.map(([k, name, em, blurb]) => { const r = z.done[day + '|' + k]; return h('button',{class:'card mrow u-' + 'wxdw'[PZ_KINDS.findIndex(x => x[0] === k)],style:'width:100%;text-align:left','data-pz':k,onclick:() => play(k)},
+        h('span',{class:'ico'}, em), h('div',{}, h('div',{class:'nm'}, name), h('div',{class:'hint'}, blurb)), h('span',{class:'pct',style:r && r.win ? 'color:var(--ok)' : r ? 'color:var(--no)' : ''}, r && r.win ? '✓' : r ? 'Retry' : '→')); }));
+    window.scrollTo(0, 0);
+  };
+  const play = kind => {
+    if (cleanup){ cleanup(); cleanup = null; }
+    const P = pzPick(pack, kind, day), K = PZ_KINDS.find(x => x[0] === kind), box = h('div',{class:'col'});
+    v.replaceChildren(h('div',{class:'row sp',style:'flex-wrap:nowrap'}, backBtn('Puzzles', home), h('div',{style:'text-align:right'}, h('b',{style:'font:600 18px var(--fd)'}, K[2] + ' ' + K[1]), h('div',{class:'hint'}, day === today ? 'Today' : day))), box);
+    const fin = (win, node) => {
+      const msg = pzRecord(day, kind, win), res = h('div',{class:'card pad col c',style:'border:2px solid var(--' + (win ? 'ok' : 'no') + ')'}, h('div',{style:'font-size:36px'}, win ? '🎉' : '🤔'), h('h2',{style:'font-size:22px'}, win ? 'Solved!' : 'Not this time'), msg ? h('div',{class:'hint',style:'color:var(--ink)'}, msg) : null, node);
+      box.append(res, h('div',{class:'grid2'}, h('button',{class:'btn hlb',onclick:() => play(kind)}, win ? 'Play again' : 'Try again'), h('button',{class:'btn ghost',onclick:home}, 'All puzzles')));
+      if (cleanup){ cleanup(); cleanup = null; } setTimeout(() => res.scrollIntoView({block:'nearest', behavior:'smooth'}), 30);
+    };
+    ({conn:playConn, word:playWord, cross:playCross, chain:playChain})[kind](box, P, fin);
+    window.scrollTo(0, 0);
+  };
+  home();
+};
+
 /* ---------- STUDY GUIDE / BOSS QUIZ / PROGRESS ---------- */
 VIEWS.guide = v => {
   S.gp = S.gp || {};
@@ -2090,7 +2921,7 @@ VIEWS.me = v => {
 
 
 /* ---------- SHEEP ART, WEARABLES, RESCUE SCENES (no pink anywhere) ---------- */
-const WOOL = {cream:'#F6F1E3', lav:'#E3DAF5', mint:'#DDEFD5', butter:'#F5ECBE', sky:'#DAEBF5', silver:'#E4E4E8', sage:'#BBD9A5', violet:'#A692DA', midnight:'#6A56A6', gold:'#F2D77A', glow:'#CBF26E'};
+const WOOL = {cream:'#F6F1E3', lav:'#E3DAF5', mint:'#DDEFD5', butter:'#F5ECBE', sky:'#DAEBF5', silver:'#E4E4E8', sage:'#BBD9A5', violet:'#A692DA', midnight:'#6A56A6', gold:'#F2D77A', glow:'#CBF26E', ember:'#F6B873'};
 const FACEC = {char:'#3F3A4D', brown:'#6A5445', tan:'#B99A76', plum:'#4B3A6E'};
 /* rams and ewes: rams have curled horns; about 1 in 3 are rams. Boss sheep carry an explicit .sex. */
 function sexOf(s){
@@ -2216,6 +3047,10 @@ const BOSSES = [
    rare:{sex:'ewe', name:'Glow', wool:'glow', face:'plum', trait:'Silly', line:'A lamb that glows in the dark, freed from the wizard’s staff.'},
    build:() => shuffle([...shuffle(MODES.c.boss()).slice(0,6), ...shuffle(MODES.m.boss()).slice(0,6), ...shuffle(MODES.d.boss()).slice(0,6)])}
 ];
+BOSSES.splice(3, 0, {key:'e', mode:'e', subj:'sci', tag:'Energy & transformations', name:'Professor Billy Bunsen',
+   art:goatSVG({name:'Professor Billy Bunsen', coat:'#F1F1EC', trim:'#E58A2B', fur:'#E8DDC8', snout:'#F6F1E3', beard:'#B8AD92', horn:'#7A6A50', eye:'#F6F1E3', staff:true, glow:'#F4A340', cape:'#E9EEF2'}),
+   blurb:'The professor turns every energy into trouble. 15 problems on kinetic and potential energy, forms of energy, energy changes and graphs.', btn:'Face Professor Bunsen', foot:'90% or better shuts down his lab. New problems every try.', win:'Professor Bunsen’s lab goes dark! 🎉', hurt:'The professor’s beakers are bubbling over. Fix the misses.', lose:'Boom! Review the energy and retry.',
+   rare:{sex:'ewe', name:'Ember', wool:'ember', face:'tan', trait:'Bouncy', line:'A warm, glowing lamb rescued from the professor’s lab.'}, build:() => MODES.e.boss()});
 const bossByKey = k => BOSSES.find(b => b.key === k);
 const oneSeg = (n, cls) => `<div class="hpseg ${cls || ''}" aria-hidden="true">${Array.from({length:n}, () => '<i></i>').join('')}</div>`;
 
@@ -2224,7 +3059,7 @@ function battleStage(B, oks, pct){
   const hero = herdHero(), n = oks.length, heroHp = 5;
   const bossSeg = h('div',{html:oneSeg(n)}), heroSeg = h('div',{html:oneSeg(heroHp,'me')});
   const bsEl = h('div',{class:'bs',html:B.art}), hsEl = h('div',{class:'bs',style:'max-width:110px',html:sheepSVG(hero)}), fxt = h('div',{class:'fxt'},'Battle!');
-  const stage = h('div',{class:'stage','aria-label':'Battle replay'}, fxt, h('div',{}, hsEl), h('div',{}, bsEl));
+  const stage = h('div',{class:'stage battle','aria-label':'Battle replay'}, fxt, h('div',{}, hsEl), h('div',{}, bsEl));
   const wrap = h('div',{class:'col'}, stage, h('div',{class:'grid2'}, h('div',{}, h('div',{class:'lbl'},'Your sheep'), heroSeg), h('div',{}, h('div',{class:'lbl'}, B.name), bossSeg)));
   let k = 0, hits = 0, miss = 0;
   const step = () => {
@@ -2261,7 +3096,7 @@ VIEWS.boss = v => {
     window.scrollTo(0,0);
   };
   v.append(h('div',{class:'card pad row sp',style:'flex-wrap:nowrap'}, h('div',{}, h('b',{style:'font:600 17px var(--fd)'}, 'Boss battles'), h('div',{class:'hint'}, 'Goats want your sheep. Win 90% to beat a boss.')), h('span',{style:'font-size:30px'}, '🐐')));
-  BOSSES.forEach(B => { const st = bossStat(B.key), won = S.fl && S.fl.bossWon && S.fl.bossWon[B.key];
+  BOSSES.filter(B => (B.subj || 'math') === (S.subject || 'math')).forEach(B => { const st = bossStat(B.key), won = S.fl && S.fl.bossWon && S.fl.bossWon[B.key];
     v.append(h('button',{class:'card bosscard' + (B.final ? ' final' : ''),onclick:() => detail(B)}, h('div',{class:'bart',html:B.art}),
       h('div',{style:'min-width:0'}, h('div',{class:'tag'}, B.tag), h('div',{style:'font:600 18px var(--fd);margin-top:3px'}, B.name), h('div',{class:'hint'}, st.runs ? `Best ${st.best}% · ${st.runs} ${st.runs === 1 ? 'try' : 'tries'}${won ? ' · 🏅' : ''}` : 'Not fought yet'))));
   });
@@ -2269,17 +3104,17 @@ VIEWS.boss = v => {
 
 /* ---------- THE FLOCK: herd, endless meadow, rescue missions, daily care, subjects ---------- */
 const SUBJECTS = [
-  {id:'math', e:'🧮', n:'Adv Math 7', sub:'Fully built · 23 skills', units:null},
+  {id:'math', e:'🧮', n:'Adv Math 7', sub:'Fully built · 23 skills', built:true, units:null},
   {id:'ela', e:'📚', n:'Adv Language Arts 6', sub:'Shell ready', units:[['Reading','Main idea · Evidence · Vocabulary in context'],['Writing','Claims · Narrative · Revising'],['Language','Grammar · Punctuation · Word roots']], boss:'The Run-On Ram'},
-  {id:'sci', e:'🔬', n:'Adv Science 6', sub:'Shell ready', units:[['Investigate','Questions · Variables · Data'],['Explain','Models · Evidence · Cause and effect'],['Apply','Real-world problems · Vocabulary']], boss:'Professor Billy Bunsen'},
+  {id:'sci', e:'🔬', n:'Adv Science 6', sub:'Week 7 · Energy · 5 skills', built:true, units:[['Investigate','Questions · Variables · Data'],['Explain','Models · Evidence · Cause and effect'],['Apply','Real-world problems · Vocabulary']], boss:'Professor Billy Bunsen'},
   {id:'hist', e:'🗺️', n:'Adv Western Hemisphere 6', sub:'Shell ready', units:[['Places','Maps · Regions · Geography'],['People','Cultures · Events · Timelines'],['Ideas','Sources · Cause and effect · Debates']], boss:'The Map Marauder'},
   {id:'fr', e:'🧭', n:'Future Ready 6', sub:'Shell ready', units:[['Know yourself','Strengths · Goals · Habits'],['Explore','Careers · Money basics · Tech'],['Plan','Choices · Teamwork · Projects']], boss:'The Procrastinator'},
   {id:'pe', e:'🏃', n:'Physical Education 6', sub:'Shell ready', units:[['Move','Skills · Rules · Safety'],['Train','Fitness · Warm-ups · Tracking'],['Play','Teamwork · Strategy · Sportsmanship']], boss:'Coach Couch Goat'},
   {id:'wl', e:'🌎', n:'World Languages & Cultures', sub:'Shell ready', units:[['Words','Vocabulary · Phrases · Pronunciation'],['Grammar','Patterns · Questions · Tenses'],['Culture','Places · Traditions · Conversation']], boss:'Babble Billy'}
 ];
 const subjOf = id => SUBJECTS.find(s => s.id === id) || SUBJECTS[0];
-const SUBJ_SHELL = tab => (S.subject || 'math') !== 'math' && ['learn','guide','boss','games'].includes(tab);
-const kickText = () => (S.subject || 'math') === 'math' ? testLine() : `<b>${subjOf(S.subject).n}</b> · shell`;
+const SUBJ_SHELL = tab => !subjOf(S.subject).built && subjOf(S.subject).id !== 'math' && ['learn','guide','boss','games','puzzles'].includes(tab);
+const kickText = () => { const id = S.subject || 'math'; return id === 'math' ? testLine() : subjOf(id).built ? LAB.kick : `<b>${subjOf(id).n}</b> · shell`; };
 
 /* ---- state ---- */
 const pad2 = n => String(n).padStart(2, '0');
@@ -2356,12 +3191,13 @@ function subjectSheet(){
   }, true);
 }
 function applySubject(){
-  const s = subjOf(S.subject); $('#subj').innerHTML = `${s.e} ${s.n} <i>▾</i>`; $('#modebar').hidden = s.id !== 'math'; drawRing();
+  const s = subjOf(S.subject);
+  if (s.id === 'sci' && MODE !== 'e') setMode('e'); else if (s.id === 'math' && MODE === 'e') setMode(MODES[S.modeMath] ? S.modeMath : 'c'); $('#subj').innerHTML = `${s.e} ${s.n} <i>▾</i>`; $('#modebar').hidden = s.id !== 'math'; drawRing();
 }
 
 /* ---- subject shell: same structure, waiting for the class files ---- */
 VIEWS.shell = (v, tab) => {
-  const s = subjOf(S.subject), T = {learn:['Learn','Hands-on mini-labs, then Practice 5, then a rescue mission for each skill.'], guide:['Study guide','Every quiz and test, in order, graded against the key.'], boss:['Boss battles',`${s.boss}, plus a final boss for the whole class.`], games:['Games','Timed rushes, word match, step sorter and flash cards.']}[tab];
+  const s = subjOf(S.subject), T = {learn:['Learn','Hands-on mini-labs, then Practice 5, then a rescue mission for each skill.'], guide:['Study guide','Every quiz and test, in order, graded against the key.'], boss:['Boss battles',`${s.boss}, plus a final boss for the whole class.`], games:['Games','Timed rushes, word match, step sorter and flash cards.'], puzzles:['Puzzles','A daily connections, term guess, crossword and chain, built from this class.']}[tab];
   v.append(h('div',{class:'card pad col c'}, h('div',{style:'font-size:44px'}, s.e), h('h2',{style:'font-size:22px'}, `${s.n} · ${T[0]}`), h('div',{}, T[1]), h('div',{class:'tag',style:'align-self:center'}, 'Coming soon')));
   v.append(h('div',{class:'hint'},'This class has the same structure as Math. Add its class files and each skill gets a lab, practice, a rescue mission and a boss.'));
   s.units.forEach(([name, items], i) => v.append(h('div',{class:'card pad u-' + 'wxd'[i],style:'border-style:dashed'}, h('div',{class:'unit u-' + 'wxd'[i]}, h('h2',{}, `Unit ${i + 1} · ${name}`)), h('div',{class:'hint'}, items))));
@@ -2509,7 +3345,7 @@ function flockProgress(v){
   const f = S.fl, rescuedN = Object.keys(f.rescued).length;
   v.append(h('div',{class:'card pad col'}, h('div',{class:'row sp'}, h('b',{style:'font:600 18px var(--fd)'}, '🐑 Your herd'), h('button',{class:'chip',onclick:() => go('meadow')},'Visit')),
     h('div',{class:'grid2'}, h('div',{class:'card pad c'}, h('div',{class:'lbl'},'Sheep'), h('b',{style:'font:600 26px var(--fd)'}, String(f.sheep.length))), h('div',{class:'card pad c'}, h('div',{class:'lbl'},'Rescues'), h('b',{style:'font:600 26px var(--fd)'}, `${rescuedN}/${Object.keys(SK).length}`))),
-    h('div',{class:'hint'}, `🔥 ${f.streak}-day streak · 🌾 ${f.hay} hay · 🏅 ${Object.keys(f.bossWon).length}/4 rare sheep from bosses`)));
+    h('div',{class:'hint'}, `🔥 ${f.streak}-day streak · 🌾 ${f.hay} hay · 🏅 ${Object.keys(f.bossWon).length}/${BOSSES.length} rare sheep from bosses`)));
   const wr = WEAR.slice(1).map(([k, l, need, e]) => `<div class="${S.xp >= need ? '' : 'lk'}"><span class="e">${e}</span>${l}<small>${S.xp >= need ? 'Unlocked' : need + ' XP'}</small></div>`);
   const dc = DECOR.map(([need, e, l]) => `<div class="${S.xp >= need ? '' : 'lk'}"><span class="e">${e}</span>${l}<small>${S.xp >= need ? 'In meadow' : need + ' XP'}</small></div>`);
   v.append(h('div',{class:'card pad col'}, h('b',{style:'font:600 17px var(--fd)'}, '🎁 Rewards for your XP'), h('div',{class:'lbl'},'Wardrobe'), h('div',{class:'rgrid',html:wr.join('')}), h('div',{class:'lbl'},'Meadow decorations'), h('div',{class:'rgrid',html:dc.join('')})));
@@ -2521,6 +3357,7 @@ function flockProgress(v){
 MODES.c = {units:UNITS_C, skills:SKILLS_C, guide:GUIDE_C, parts:PARTS_C, lab:LAB_C, cards:CARDS_C, games:GAMES_C, short:SHORT_C, steps:STEPS_C, ready:READY_C, boss:buildBossC};
 MODES.m = {units:UNITS_M, skills:SKILLS_M, guide:GUIDE_M, parts:PARTS_M, lab:LAB_M, cards:CARDS_M, games:GAMES_M, short:SHORT_M, steps:STEPS_M, ready:READY_M, boss:buildBossM};
 MODES.d = {units:UNITS_D, skills:SKILLS_D, guide:GUIDE_D, parts:PARTS_D, lab:LAB_D, cards:CARDS_D, games:GAMES_D, short:SHORT_D, steps:STEPS_D, ready:READY_D, boss:buildBossD};
+MODES.e = {units:UNITS_E, skills:SKILLS_E, guide:GUIDE_E, parts:PARTS_E, lab:LAB_E, cards:CARDS_E, games:GAMES_E, short:SHORT_E, steps:STEPS_E, ready:READY_E, boss:buildBossE};
 initFlock(); dailyCheck();
 buildNav(); buildModebar(); $('#subj').addEventListener('click', subjectSheet); setMode(S.mode); applySubject(); drawRing(); go(VIEWS[S.tab] ? S.tab : 'learn');
 setTimeout(() => { if (imported && S.fl && S.fl.sheep.length > 1) toast('Welcome! Your Plus & Minus progress came along'); drainNames(); }, 400);

@@ -55,7 +55,8 @@ function testLine(){
 }
 
 const lvl = () => Math.floor(S.xp / 100) + 1;
-const overall = () => { const ids = Object.keys(SK); return Math.round(ids.reduce((s,id) => s + mast(id), 0) / ids.length); };
+const subjOfSkill = id => +id >= 100 ? 'sci' : 'math';
+const overall = () => { const ids = Object.keys(SK).filter(id => subjOfSkill(id) === (S.subject || 'math')); if (!ids.length) return 0; return Math.round(ids.reduce((s,id) => s + mast(id), 0) / ids.length); };
 function drawRing(){
   const p = overall(), C = 2*Math.PI*17;
   $('#ring').innerHTML = `<svg viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="17" fill="none" stroke="var(--line)" stroke-width="5"/><circle cx="21" cy="21" r="17" fill="none" stroke="var(--w)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p/100)}"/></svg><b>${p}%</b>`;
@@ -65,10 +66,10 @@ function drawRing(){
   $('#h1').textContent = 'Flock Quest';
 }
 const bossStat = (k) => { S.boss = S.boss || {c:{best:S.best || 0, runs:S.bossRuns || 0}, m:{best:0, runs:0}}; k = k || MODE; return S.boss[k] || (S.boss[k] = {best:0, runs:0}); };
-const chk = () => MODE === 'c' ? (S.chk = S.chk || {}) : MODE === 'm' ? (S.chkM = S.chkM || {}) : (S.chkD = S.chkD || {});
+const chk = () => MODE === 'c' ? (S.chk = S.chk || {}) : MODE === 'm' ? (S.chkM = S.chkM || {}) : MODE === 'e' ? (S.chkE = S.chkE || {}) : (S.chkD = S.chkD || {});
 const gpKey = k => MODE === 'c' ? k : MODE + ':' + k;
 function setMode(m){
-  const M = MODES[m] ? m : 'c', X = MODES[M]; MODE = M; S.mode = M;
+  const M = MODES[m] ? m : 'c', X = MODES[M]; MODE = M; S.mode = M; if (M !== 'e') S.modeMath = M;
   ({units:UNITS, skills:SKILLS, guide:GUIDE, parts:PARTS, lab:LAB, cards:CARDS, games:GAMES, short:SHORT, steps:STEPS, ready:READY, boss:buildBoss} = X);
   document.documentElement.dataset.mode = M;
   document.querySelectorAll('#modebar button').forEach(b => { const on = b.dataset.m === M; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
@@ -88,9 +89,10 @@ const ICONS = {
   guide:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>',
   boss:'<path d="M6 3v18M6 4h11l-2 4 2 4H6"/>',
   games:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><path d="M16.5 13v7M13 16.5h7"/>',
+  puzzles:'<path d="M9 4h6v4a2 2 0 1 0 0 4v4h-4a2 2 0 1 1-4 0H3V10h4a2 2 0 1 0 2-6z" transform="translate(1 1) scale(.92)"/>',
   me:'<path d="M5 19V11M12 19V5M19 19v-5"/>'
 };
-const TABS = [['learn','Learn'],['guide','Study'],['boss','Boss'],['meadow','Meadow'],['games','Games'],['me','Progress']];
+const TABS = [['learn','Learn'],['guide','Study'],['boss','Boss'],['meadow','Meadow'],['games','Games'],['puzzles','Puzzles'],['me','Progress']];
 const VIEWS = {};
 let cleanup = null;
 function go(tab){

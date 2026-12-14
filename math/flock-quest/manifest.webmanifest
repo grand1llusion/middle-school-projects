@@ -1,7 +1,7 @@
 {
   "name": "Flock Quest",
   "short_name": "Flock Quest",
-  "description": "6th grade · Adv Math 7 · Rescue the flock",
+  "description": "Flock Quest: math and science rescue missions, boss battles and daily puzzles",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

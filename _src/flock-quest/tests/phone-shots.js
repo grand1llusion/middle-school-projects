@@ -32,7 +32,7 @@ const seed = {m:{1:60,2:30,3:90,4:5,21:40,22:15}, tab:'learn', xp:620, best:0, b
     await p.locator('.btn', {hasText:'Start the rescue'}).click(); await p.waitForTimeout(200); await vp('mission_q'); await over('mission q');
     await p.click('#subj'); await p.waitForTimeout(200); await vp('subjects'); await over('subjects'); await p.locator('#sheet button', {hasText:'Language Arts'}).click(); await p.waitForTimeout(200); await tab(1); await vp('shell'); await over('shell'); await full('shell_full');
     await p.click('#subj'); await p.locator('#sheet button', {hasText:'Adv Math'}).click(); await p.waitForTimeout(200);
-    await tab(6); await full('progress'); await over('progress');
+    await tab(7); await full("progress"); await over('progress');
     console.log(tag, errs.length ? errs.join('\n') : 'no overflow / errors');
     await ctx.close();
   }

@@ -3471,7 +3471,7 @@ PZ_PACKS.math = {name:'Week 16 · Review', blurb:'Fractions, decimals, patterns,
 var ACCT_READY = false;            /* var: save() may call acctSoon() before this file has run */
 const ACCT_KEY = 'flock-quest-acct-v1', OLD_COPY_KEY = 'flock-quest-replaced-v1';
 /* The three __CLOUD_*__ values are filled in by build.sh from config.json (private, not in the repo). With no config the Cloud save card stays hidden and the app is phone-only. */
-const CLOUD = { api:'', region:'us-west-2', app:'flock-quest', client:'' };
+const CLOUD = { api:'https://ye4s7c5kf8.execute-api.us-west-2.amazonaws.com', region:'us-west-2', app:'flock-quest', client:'4me30ml3c70nh83qp9mmbv95j' };
 const CLOUD_ON = /^https:\/\//.test(CLOUD.api);
 const lsj = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch(e){ return d; } };
 const lss = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };

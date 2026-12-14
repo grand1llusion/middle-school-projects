@@ -172,7 +172,8 @@ export class MeowMathStack extends cdk.Stack {
       };
       // A 4-digit PIN has 10,000 combinations, so the sign-in routes get a much tighter limit.
       // (API Gateway throttles per route, across all callers; the per-name lockout is the main defense.)
-      const tight = { throttlingBurstLimit: 10, throttlingRateLimit: 5 };
+      // routeSettings is an untyped map, so CDK does not rename keys: they must be PascalCase here.
+      const tight = { ThrottlingBurstLimit: 10, ThrottlingRateLimit: 5 };
       cfnStage.routeSettings = {
         'POST /v1/auth/login': tight,
         'POST /v1/auth/claim': tight,

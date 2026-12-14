@@ -19,6 +19,8 @@ updated: 2026-12-13
 | Animal-name + 4-digit PIN sign-in for Meow Math (`infra/meow-math`) | Built earlier, **not deployed**. The live stack at `https://ye4s7c5kf8.execute-api.us-west-2.amazonaws.com` is still the old parent-email version. |
 | Meow Math app on GitHub Pages | Still the old email sign-in. |
 
+**Possible earlier attempt:** Bradley's PC has a loose copy at `C:\dev\meow-math` (not a git clone) with a `cdk.out` from Dec 4, so a synth or deploy of the animal-name stack may already have happened. `cdk diff` will show what AWS actually has. That copy is identical to this repo except the throttle-key fix, which is now in the repo (commit after `1224227`). Use the repo copy from here on.
+
 Flock Quest needs the animal-name backend, so deploying it is the same job as the pending Meow Math deploy. **The deploy ends email sign-in on the live Meow Math app until that app is republished, so do steps 4 to 6 straight after step 3.**
 
 ## 1. Rules for this job

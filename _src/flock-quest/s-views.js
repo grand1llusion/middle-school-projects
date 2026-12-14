@@ -25,6 +25,7 @@ VIEWS.me = v => {
   flockProgress(v);
   const weak = SKILLS.slice().sort((a,b) => mast(a.id) - mast(b.id))[0];
   v.append(h('button',{class:'btn hlb',onclick:() => { S.focus = weak.id; go('learn'); }}, `Practice next: ${weak.e} ${weak.n}`));
+  v.append(acctCard());
   const list = h('div',{class:'card'}), C = chk(), n = () => READY.filter((_,i) => C[i]).length, head = h('div',{class:'lbl',style:'padding:10px 12px 0'});
   const paintHead = () => head.textContent = `Before the test · ${n()} of ${READY.length} checked`;
   list.append(head, ...READY.map((t,i) => { const b = h('button',{class:'chk' + (C[i] ? ' on' : ''),onclick:() => { C[i] = !C[i]; b.classList.toggle('on', C[i]); b.firstChild.textContent = C[i] ? '✓' : ''; save(); paintHead(); if (n() === READY.length) toast('Ready for the test! 🎉'); }}, h('i',{}, C[i] ? '✓' : ''), t); return b; }));
@@ -37,7 +38,7 @@ VIEWS.me = v => {
   const rs = h('button',{class:'btn ghost',style:'color:var(--no)'},'Reset my progress'); let armed = false, to;
   rs.addEventListener('click', () => {
     if (!armed){ armed = true; rs.textContent = 'Tap again to erase everything, sheep too'; clearTimeout(to); to = setTimeout(() => { armed = false; rs.textContent = 'Reset my progress'; }, 3000); return; }
-    const keep = MODE; Object.keys(S).forEach(k => delete S[k]); const subj = S.subject; Object.assign(S, {m:{}, tab:'me', xp:0, best:0, bossRuns:0, hs:{}, chk:{}, chkM:{}, chkD:{}, gp:{}, mode:keep, subject:subj}); imported = false; initFlock(); dailyCheck();
+    lss(OLD_COPY_KEY, S); const keep = MODE; Object.keys(S).forEach(k => delete S[k]); const subj = S.subject; Object.assign(S, {m:{}, tab:'me', xp:0, best:0, bossRuns:0, hs:{}, chk:{}, chkM:{}, chkD:{}, gp:{}, mode:keep, subject:subj}); imported = false; initFlock(); dailyCheck();
     save(); drawRing(); toast('Progress reset'); v.replaceChildren(); VIEWS.me(v);
   });
   /* backup code: copy it somewhere safe, paste it back after reinstalling the app */
@@ -46,9 +47,9 @@ VIEWS.me = v => {
     let armedR = false, toR; const rb = h('button',{class:'btn ghost',onclick:() => {
       let o = null; try { const t = inp.value.trim(); if (!t.startsWith('FQ1:')) throw 0; o = JSON.parse(decodeURIComponent(escape(atob(t.slice(4))))); if (!o || typeof o !== 'object' || typeof o.m !== 'object' || typeof o.xp !== 'number') throw 0; } catch(e){ note.textContent = 'That does not look like a backup code. Copy the whole thing, starting with FQ1:'; return; }
       if (!armedR){ armedR = true; rb.textContent = 'Tap again to replace this phone’s progress'; clearTimeout(toR); toR = setTimeout(() => { armedR = false; rb.textContent = 'Restore from backup'; }, 3000); return; }
-      Object.keys(S).forEach(k => delete S[k]); Object.assign(S, {m:{}, tab:'me', xp:0, best:0, bossRuns:0, hs:{}, chk:{}, subject:'math'}, o, {tab:'me'}); initFlock(); dailyCheck(); save(); setMode(MODES[S.mode] ? S.mode : 'c'); applySubject(); drawRing(); toast('Progress restored'); v.replaceChildren(); VIEWS.me(v);
+      lss(OLD_COPY_KEY, S); Object.keys(S).forEach(k => delete S[k]); Object.assign(S, {m:{}, tab:'me', xp:0, best:0, bossRuns:0, hs:{}, chk:{}, subject:'math'}, o, {tab:'me'}); initFlock(); dailyCheck(); save(); setMode(MODES[S.mode] ? S.mode : 'c'); applySubject(); drawRing(); toast('Progress restored'); v.replaceChildren(); VIEWS.me(v);
     }},'Restore from backup'); rb.dataset.act = 'restore';
-    v.append(h('div',{class:'lbl'},'Backup'), h('div',{class:'card pad col'}, h('div',{class:'hint'},'Progress lives on this phone. Save a backup code before deleting the app, then paste it back later.'), mk2, out, inp, rb, note)); }
+    v.append(h('div',{class:'lbl'},'Backup'), h('div',{class:'card pad col'}, h('div',{class:'hint'},'No account? Progress lives on this phone only. Save a backup code before deleting the app, then paste it back later.'), mk2, out, inp, rb, note)); }
   v.append(rs);
 };
 

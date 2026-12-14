@@ -16,6 +16,12 @@ The PIN secret (`meow-math/pin-pepper` in Secrets Manager) must never be deleted
 
 ---
 
+## App save slots (Flock Quest)
+
+`GET` / `PUT /v1/players/{playerId}/apps/{appId}` keep one opaque JSON save per kid per app (max 300,000 characters, checked against the revision so an old phone cannot silently overwrite a newer save; a stale write gets `409` with the current copy). Allowed app ids are listed in `APP_IDS` in `lambda/handlers/apps.ts`. Deleting a kid (`eraseKid`) removes these slots too.
+
+---
+
 # Welcome to your CDK TypeScript project
 
 This is a blank project for CDK development with TypeScript.

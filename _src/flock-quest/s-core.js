@@ -27,7 +27,7 @@ try {
   else { const o = localStorage.getItem(OLD_KEY); if (o){ const old = JSON.parse(o); ['m','xp','best','bossRuns','hs','chk','chkM','gp','boss','mode'].forEach(k => { if (old[k] != null) S[k] = old[k]; }); imported = !!(S.xp || Object.keys(S.m || {}).length); } }
 } catch(e){}
 S.hs = S.hs || {}; S.chk = S.chk || {}; S.m = S.m || {}; S.subject = S.subject || 'math';
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} acctSoon(); };
 const mast = id => S.m[id] || 0;
 
 /* two topics share one page: 'c' Classic (add & subtract) and 'm' Mult·Div. Each topic fills MODES[k]; setMode() points these at it. */

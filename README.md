@@ -50,6 +50,15 @@ NODE_PATH="C:/Users/bradl/AppData/Local/Temp/meow-deps/node_modules" cdk deploy
 
 **To invite a friend:** From the Club tab → create a club → share the 6-character invite code. The friend opens the app → Club tab → Join with Code.
 
+## Flock Quest accounts (shares the Meow Math backend)
+
+Flock Quest signs in with the same animal name + 4-digit PIN as Meow Math and keeps one private save slot per kid in the same table (`PL#<playerId>` / `APP#flock-quest`). The phone still saves first; the cloud copy catches up (4 s after a change, on reopening the app, and when the phone comes back online). If two devices disagree, the copy with more XP wins, and the copy that was replaced can be brought back once from the Progress tab.
+
+- Code: `_src/flock-quest/s-acct.js` (sign-in screens and sync), `infra/meow-math/lambda/handlers/apps.ts` (the save slot), tests in `_src/flock-quest/tests/account.js` and `infra/meow-math/lambda/tests/apps.test.ts`.
+- It starts working once the backend update is deployed (same runbook as the Meow Math animal-name sign-in: `_src/math-grade2/USERNAME-HANDOFF.md` section 12). Until then the Progress tab says accounts are not switched on yet and everything keeps saving on the phone.
+- To let another app use a save slot, add its id to `APP_IDS` in `apps.ts` and redeploy.
+- A forgotten PIN is reset with `npm run kid:reset-pin -- <Name> --yes` (see `infra/meow-math/README.md`).
+
 ## Use it on an iPhone
 
 Open the lab link in **Safari** (Chrome and the Google app can't add it to the Home Screen), tap **Share**, then **Add to Home Screen**.

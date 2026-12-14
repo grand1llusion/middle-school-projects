@@ -8,3 +8,4 @@ MODES.t = {units:UNITS_T, skills:SKILLS_T, guide:GUIDE_T, parts:PARTS_T, lab:LAB
 initFlock(); dailyCheck();
 buildNav(); buildModebar(); $('#subj').addEventListener('click', subjectSheet); setMode(S.mode); applySubject(); drawRing(); go(VIEWS[S.tab] ? S.tab : 'learn');
 setTimeout(() => { if (imported && S.fl && S.fl.sheep.length > 1) toast('Welcome! Your Plus & Minus progress came along'); drainNames(); }, 400);
+acctBoot();

@@ -163,6 +163,11 @@ export async function eraseKid(sub: string): Promise<number> {
     const pid = (p['sk'] as string).replace('PLAYER#', '');
     name = (p['displayName'] as string) ?? name;
     rows.push(del(`P#${sub}`, `PLAYER#${pid}`), del(`PL#${pid}`, 'PROGRESS'), del(`PL#${pid}`, 'WEEKBASE'));
+    const apps = await ddb.send(new QueryCommand({
+      TableName: TABLE, KeyConditionExpression: 'pk = :pk AND begins_with(sk, :p)',
+      ExpressionAttributeValues: { ':pk': `PL#${pid}`, ':p': 'APP#' },
+    }));
+    for (const a of apps.Items ?? []) rows.push(del(`PL#${pid}`, a['sk'] as string));
     const clubs = await ddb.send(new QueryCommand({
       TableName: TABLE, KeyConditionExpression: 'pk = :pk AND begins_with(sk, :p)',
       ExpressionAttributeValues: { ':pk': `PL#${pid}`, ':p': 'CLUB#' },

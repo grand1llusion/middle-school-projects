@@ -155,6 +155,7 @@ export class MeowMathStack extends cdk.Stack {
     api.addRoutes({ path: '/v1/auth/login',                             methods: [apigw.HttpMethod.POST],            ...pub  });
     api.addRoutes({ path: '/v1/players',                                methods: [apigw.HttpMethod.GET],             ...priv });
     api.addRoutes({ path: '/v1/players/{playerId}/progress',            methods: [apigw.HttpMethod.GET, apigw.HttpMethod.PUT], ...priv });
+    api.addRoutes({ path: '/v1/players/{playerId}/apps/{appId}',        methods: [apigw.HttpMethod.GET, apigw.HttpMethod.PUT], ...priv });
     api.addRoutes({ path: '/v1/players/{playerId}/clubs',               methods: [apigw.HttpMethod.GET],             ...priv });
     api.addRoutes({ path: '/v1/clubs',                                  methods: [apigw.HttpMethod.POST],            ...priv });
     api.addRoutes({ path: '/v1/clubs/join',                             methods: [apigw.HttpMethod.POST],            ...priv });

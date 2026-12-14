@@ -40,6 +40,15 @@ VIEWS.me = v => {
     const keep = MODE; Object.keys(S).forEach(k => delete S[k]); const subj = S.subject; Object.assign(S, {m:{}, tab:'me', xp:0, best:0, bossRuns:0, hs:{}, chk:{}, chkM:{}, chkD:{}, gp:{}, mode:keep, subject:subj}); imported = false; initFlock(); dailyCheck();
     save(); drawRing(); toast('Progress reset'); v.replaceChildren(); VIEWS.me(v);
   });
+  /* backup code: copy it somewhere safe, paste it back after reinstalling the app */
+  { const out = h('textarea',{class:'bk',readonly:true,rows:3,hidden:true,'aria-label':'Backup code',style:'width:100%;font:12px monospace;border-radius:10px;border:2px solid var(--line);padding:8px;background:var(--surf);color:var(--ink)'}), inp = h('textarea',{class:'bk-in',rows:3,placeholder:'Paste a backup code here','aria-label':'Paste backup code',style:'width:100%;font:12px monospace;border-radius:10px;border:2px solid var(--line);padding:8px;background:var(--surf);color:var(--ink)'}), note = h('div',{class:'hint'});
+    const mk2 = h('button',{class:'btn ghost',onclick:() => { let code = ''; try { code = 'FQ1:' + btoa(unescape(encodeURIComponent(JSON.stringify(S)))); } catch(e){ note.textContent = 'Could not make a backup code.'; return; } out.value = code; out.hidden = false; out.select && out.select(); let done = false; try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(() => { note.textContent = 'Copied! Paste it into Notes or a message to yourself.'; }, () => { note.textContent = 'Press and hold the code, choose Select All, then Copy.'; }); else done = true; } catch(e){ done = true; } note.textContent = done ? 'Press and hold the code, choose Select All, then Copy.' : 'Copying…'; }},'Save a backup code');
+    let armedR = false, toR; const rb = h('button',{class:'btn ghost',onclick:() => {
+      let o = null; try { const t = inp.value.trim(); if (!t.startsWith('FQ1:')) throw 0; o = JSON.parse(decodeURIComponent(escape(atob(t.slice(4))))); if (!o || typeof o !== 'object' || typeof o.m !== 'object' || typeof o.xp !== 'number') throw 0; } catch(e){ note.textContent = 'That does not look like a backup code. Copy the whole thing, starting with FQ1:'; return; }
+      if (!armedR){ armedR = true; rb.textContent = 'Tap again to replace this phone’s progress'; clearTimeout(toR); toR = setTimeout(() => { armedR = false; rb.textContent = 'Restore from backup'; }, 3000); return; }
+      Object.keys(S).forEach(k => delete S[k]); Object.assign(S, {m:{}, tab:'me', xp:0, best:0, bossRuns:0, hs:{}, chk:{}, subject:'math'}, o, {tab:'me'}); initFlock(); dailyCheck(); save(); setMode(MODES[S.mode] ? S.mode : 'c'); applySubject(); drawRing(); toast('Progress restored'); v.replaceChildren(); VIEWS.me(v);
+    }},'Restore from backup'); rb.dataset.act = 'restore';
+    v.append(h('div',{class:'lbl'},'Backup'), h('div',{class:'card pad col'}, h('div',{class:'hint'},'Progress lives on this phone. Save a backup code before deleting the app, then paste it back later.'), mk2, out, inp, rb, note)); }
   v.append(rs);
 };
 

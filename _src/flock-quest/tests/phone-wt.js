@@ -24,6 +24,9 @@ const seed = {m:{1:60,2:30,3:90,4:5,21:40,22:15}, tab:'learn', xp:620, best:0, b
       for (let i = 0; i < n; i++){ await p.locator('.tp > button').nth(i).click(); await p.waitForTimeout(250); await over(`${m} lab ${i + 1}`); if (m === 't' && i === 4 || m === 'w' && (i === 0 || i === 3 || i === 4)) await p.locator('.tp').nth(i).screenshot({path:`${OUT}/${tag}_lab_${m}${i + 1}.png`}); await p.locator('.tp > button').nth(i).click(); await p.waitForTimeout(100); }
       await tab(2); await p.waitForTimeout(150); await vp('guide_' + m); await over('guide ' + m);
     }
+    await p.click('#modebar button[data-m="c"]'); await tab(6); await p.waitForTimeout(250);
+    for (const k of ['conn', 'word', 'cross', 'chain']){ await tab(6); await p.waitForTimeout(200); if (k === 'conn'){ await vp('puz_home'); await over('math puzzles home'); } await p.locator(`[data-pz="${k}"]`).click(); await p.waitForTimeout(350); await vp('puz_' + k); await over('puzzle ' + k); }
+    await tab(7); await p.locator('.bk, textarea.bk-in').last().scrollIntoViewIfNeeded(); await vp('backup'); await over('progress backup');
     /* guide figures: W Q2, Q9, Q10; T Q2, Q9 */
     for (const [m, nums] of [['w', [2, 9, 10, 4]], ['t', [2, 4, 15]]]){
       await p.click(`#modebar button[data-m="${m}"]`); await p.waitForTimeout(200);

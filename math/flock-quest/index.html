@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Adv Math 7 and Adv Science study quests: rescue sheep, face bosses, play games and puzzles.">
+<meta name="description" content="Adv Math 7 and Adv Science study quests: rescue sheep, face bosses, play games and daily puzzles.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -3225,6 +3225,7 @@ const PZ_CHAIN = [
 ];
 const CHAIN_FORMS = ['chemical', 'electrical', 'gravitational', 'mechanical', 'nuclear', 'radiant', 'sound', 'thermal', 'elastic'];
 
+let PZ_CUR = {forms:null, list:null, clues:null, ask:'form of energy', head:'Forms of energy', pre:''};
 const PZ_PACKS = {
   sci:{name:'Week 7 · Energy', blurb:'Kinetic and potential energy, forms of energy and energy changes.', conn:PZ_CONN, word:PZ_WORD, cross:PZ_XW, chain:PZ_CHAIN}
 };
@@ -3314,9 +3315,9 @@ function playCross(box, P, done){
     cellEls[key(r, c)] = b; grid.append(b);
   }
   const lists = h('div',{class:'cw-lists'}), cl = wd => `${wd.n}${wd.d === 'A' ? ' Across' : ' Down'}`;
-  const wordClue = wd => `${cl(wd)}: ${XW_CLUE[wd.w]} (${wd.w.length})`;
+  const wordClue = wd => `${cl(wd)}: ${PZ_CUR.clues[wd.w]} (${wd.w.length})`;
   const pickWord = wd => { if (over) return; cur = wd; const k = wd.cells.findIndex(p => !val[key(p[0], p[1])]); at = k < 0 ? 0 : k; paint(); };
-  ['A', 'D'].forEach(d => lists.append(h('div',{class:'col',style:'gap:4px'}, h('div',{class:'lbl'}, d === 'A' ? 'Across' : 'Down'), ...X.words.filter(w => w.d === d).sort((a, b) => a.n - b.n).map(wd => h('button',{class:'cw-cl','data-w':wd.w,onclick:() => pickWord(wd)}, h('b',{}, wd.n + '. '), XW_CLUE[wd.w] + ` (${wd.w.length})`)))));
+  ['A', 'D'].forEach(d => lists.append(h('div',{class:'col',style:'gap:4px'}, h('div',{class:'lbl'}, d === 'A' ? 'Across' : 'Down'), ...X.words.filter(w => w.d === d).sort((a, b) => a.n - b.n).map(wd => h('button',{class:'cw-cl','data-w':wd.w,onclick:() => pickWord(wd)}, h('b',{}, wd.n + '. '), PZ_CUR.clues[wd.w] + ` (${wd.w.length})`)))));
   function paint(){
     const act = new Set(cur.cells.map(p => key(p[0], p[1]))), here = key(...cur.cells[at]);
     Object.entries(cellEls).forEach(([k, b]) => { b.lastChild.textContent = val[k] || ''; b.classList.toggle('in', act.has(k)); b.classList.toggle('on', k === here); b.classList.toggle('bad', bad.has(k)); });
@@ -3344,24 +3345,24 @@ function playCross(box, P, done){
 /* ----- Energy Chain ----- */
 function playChain(box, P, done){
   const fill = {}; P.hide.forEach(i => fill[i] = null); const state = {}; let tries = 4, over = false, act = P.hide[0];
-  const list = h('div',{class:'col',style:'gap:4px'}), msg = h('div',{class:'hint c'}, `Fill each ? with the form of energy. You have ${tries} checks.`), pal = h('div',{class:'ch-pal'});
+  const list = h('div',{class:'col',style:'gap:4px'}), msg = h('div',{class:'hint c'}, `Fill each ? with the ${PZ_CUR.ask}. You have ${tries} checks.`), pal = h('div',{class:'ch-pal'});
   const paint = () => {
     list.replaceChildren(...P.n.flatMap((nd, i) => {
       const hid = P.hide.includes(i), f = fill[i], st = state[i];
       const row = h('div',{class:'ch-row'}, h('span',{class:'em'}, nd[0]), h('span',{class:'lab'}, nd[1]),
-        hid ? h('button',{class:'ch-slot' + (act === i && !over ? ' act' : '') + (st ? ' ' + st : ''),'data-i':i,disabled:over || st === 'good',onclick:() => { act = i; paint(); }}, f ? FORMS[f].e + ' ' + FORMS[f].n : '?') : h('span',{class:'ch-fix'}, FORMS[nd[2]].e + ' ' + FORMS[nd[2]].n));
+        hid ? h('button',{class:'ch-slot' + (act === i && !over ? ' act' : '') + (st ? ' ' + st : ''),'data-i':i,disabled:over || st === 'good',onclick:() => { act = i; paint(); }}, f ? PZ_CUR.forms[f].e + ' ' + PZ_CUR.forms[f].n : '?') : h('span',{class:'ch-fix'}, PZ_CUR.forms[nd[2]].e + ' ' + PZ_CUR.forms[nd[2]].n));
       return [row, i < P.n.length - 1 ? h('div',{class:'ch-arrow'}, h('span',{}, '↓'), over ? h('small',{}, P.notes[i]) : null) : null];
     }).filter(Boolean));
     pal.querySelectorAll('button').forEach(b => b.disabled = over);
   };
-  CHAIN_FORMS.forEach(k => pal.append(h('button',{class:'ch-p','data-f':k,onclick:() => { if (over || act == null || state[act] === 'good') return; fill[act] = k; state[act] = ''; const nxt = P.hide.find(i => i !== act && state[i] !== 'good' && !fill[i]); if (nxt != null) act = nxt; paint(); }}, FORMS[k].e + ' ' + FORMS[k].n)));
+  (P.pal || PZ_CUR.list).forEach(k => pal.append(h('button',{class:'ch-p','data-f':k,onclick:() => { if (over || act == null || state[act] === 'good') return; fill[act] = k; state[act] = ''; const nxt = P.hide.find(i => i !== act && state[i] !== 'good' && !fill[i]); if (nxt != null) act = nxt; paint(); }}, PZ_CUR.forms[k].e + ' ' + PZ_CUR.forms[k].n)));
   const check = h('button',{class:'btn hlb',onclick:() => {
     if (over) return; if (P.hide.some(i => !fill[i])){ toast('Fill every ? first'); return; }
     let all = true; P.hide.forEach(i => { const ok = fill[i] === P.n[i][2]; state[i] = ok ? 'good' : 'bad'; if (!ok) all = false; });
     tries--; if (all || tries <= 0){ over = true; P.hide.forEach(i => { fill[i] = P.n[i][2]; state[i] = 'good'; }); paint(); check.hidden = true; done(all, h('div',{class:'hint'}, all ? `Solved with ${4 - tries} check${4 - tries > 1 ? 's' : ''}.` : 'The answers are filled in above, with the reason for each change.')); }
     else { msg.textContent = `Not yet. Green ones are right. ${tries} check${tries > 1 ? 's' : ''} left.`; P.hide.forEach(i => { if (state[i] === 'bad'){ fill[i] = null; } }); act = P.hide.find(i => state[i] !== 'good'); paint(); }
   }}, 'Check');
-  box.append(h('div',{class:'c'}, h('b',{style:'font:600 17px var(--fd)'}, P.t)), msg, list, h('div',{class:'lbl'},'Forms of energy'), pal, check); paint();
+  box.append(h('div',{class:'c'}, h('b',{style:'font:600 17px var(--fd)'}, P.t)), msg, list, h('div',{class:'lbl'}, PZ_CUR.head), pal, check); paint();
 }
 
 /* ----- the Puzzles tab ----- */
@@ -3383,28 +3384,30 @@ VIEWS.puzzles = v => {
       h('button',{class:'btn hlb',onclick:() => { S.subject = 'sci'; save(); applySubject(); go('puzzles'); }}, '🔬 Switch to Adv Science')));
     return;
   }
+  PZ_CUR = {forms:pack.forms || FORMS, list:pack.formList || CHAIN_FORMS, clues:pack.clues || XW_CLUE, ask:pack.ask || 'form of energy', head:pack.head || 'Forms of energy', pre:pack.pre || ''};
+  const KINDS = PZ_KINDS.map(k => (pack.kinds && pack.kinds[k[0]]) || k), pre = PZ_CUR.pre, zk = (d, k) => d + '|' + pre + k;
   const today = dayStr(); let day = today;
   const days = Array.from({length:7}, (_, i) => { const d = new Date(); d.setDate(d.getDate() - i); return dayStr(d); });
   const dlabel = (ds, i) => i === 0 ? 'Today' : i === 1 ? 'Yest.' : new Date(ds + 'T12:00:00').toLocaleDateString('en-US', {weekday:'short'});
   const home = () => {
     if (cleanup){ cleanup(); cleanup = null; }
-    const z = pzState(), solved = PZ_KINDS.filter(([k]) => (z.done[day + '|' + k] || {}).win).length, sd = new Date(day + 'T12:00:00');
+    const z = pzState(), solved = KINDS.filter(([k]) => (z.done[zk(day, k)] || {}).win).length, sd = new Date(day + 'T12:00:00');
     v.replaceChildren(
       h('div',{class:'card pad col'}, h('div',{class:'row sp',style:'flex-wrap:nowrap'}, h('div',{}, h('b',{style:'font:600 18px var(--fd)'}, 'Daily puzzles'), h('div',{class:'hint'}, pack.name + ' · ' + pack.blurb)), h('span',{style:'font-size:30px'}, '🧩')),
         h('div',{class:'grid2'}, h('div',{class:'card pad c'}, h('div',{class:'lbl'},'Puzzle streak'), h('b',{style:'font:600 26px var(--fd)'}, '🔥 ' + pzLive())), h('div',{class:'card pad c'}, h('div',{class:'lbl'}, day === today ? 'Solved today' : 'Solved that day'), h('b',{style:'font:600 26px var(--fd)'}, `${solved}/4`))),
         h('div',{class:'hint'}, 'Solve any puzzle today to keep your streak. Older days are for practice: +8 XP the first time you solve one.')),
       seg(days.map((d, i) => [d, dlabel(d, i)]), day, k => { day = k; home(); }),
       h('div',{class:'lbl'}, sd.toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric'})),
-      ...PZ_KINDS.map(([k, name, em, blurb]) => { const r = z.done[day + '|' + k]; return h('button',{class:'card mrow u-' + 'wxdw'[PZ_KINDS.findIndex(x => x[0] === k)],style:'width:100%;text-align:left','data-pz':k,onclick:() => play(k)},
+      ...KINDS.map(([k, name, em, blurb]) => { const r = z.done[zk(day, k)]; return h('button',{class:'card mrow u-' + 'wxdw'[KINDS.findIndex(x => x[0] === k)],style:'width:100%;text-align:left','data-pz':k,onclick:() => play(k)},
         h('span',{class:'ico'}, em), h('div',{}, h('div',{class:'nm'}, name), h('div',{class:'hint'}, blurb)), h('span',{class:'pct',style:r && r.win ? 'color:var(--ok)' : r ? 'color:var(--no)' : ''}, r && r.win ? '✓' : r ? 'Retry' : '→')); }));
     window.scrollTo(0, 0);
   };
   const play = kind => {
     if (cleanup){ cleanup(); cleanup = null; }
-    const P = pzPick(pack, kind, day), K = PZ_KINDS.find(x => x[0] === kind), box = h('div',{class:'col'});
+    const P = pzPick(pack, kind, day), K = KINDS.find(x => x[0] === kind), box = h('div',{class:'col'});
     v.replaceChildren(h('div',{class:'row sp',style:'flex-wrap:nowrap'}, backBtn('Puzzles', home), h('div',{style:'text-align:right'}, h('b',{style:'font:600 18px var(--fd)'}, K[2] + ' ' + K[1]), h('div',{class:'hint'}, day === today ? 'Today' : day))), box);
     const fin = (win, node) => {
-      const msg = pzRecord(day, kind, win), res = h('div',{class:'card pad col c',style:'border:2px solid var(--' + (win ? 'ok' : 'no') + ')'}, h('div',{style:'font-size:36px'}, win ? '🎉' : '🤔'), h('h2',{style:'font-size:22px'}, win ? 'Solved!' : 'Not this time'), msg ? h('div',{class:'hint',style:'color:var(--ink)'}, msg) : null, node);
+      const msg = pzRecord(day, pre + kind, win), res = h('div',{class:'card pad col c',style:'border:2px solid var(--' + (win ? 'ok' : 'no') + ')'}, h('div',{style:'font-size:36px'}, win ? '🎉' : '🤔'), h('h2',{style:'font-size:22px'}, win ? 'Solved!' : 'Not this time'), msg ? h('div',{class:'hint',style:'color:var(--ink)'}, msg) : null, node);
       box.append(res, h('div',{class:'grid2'}, h('button',{class:'btn hlb',onclick:() => play(kind)}, win ? 'Play again' : 'Try again'), h('button',{class:'btn ghost',onclick:home}, 'All puzzles')));
       if (cleanup){ cleanup(); cleanup = null; } setTimeout(() => res.scrollIntoView({block:'nearest', behavior:'smooth'}), 30);
     };
@@ -3413,6 +3416,47 @@ VIEWS.puzzles = v => {
   };
   home();
 };
+
+/* ---------- DAILY PUZZLES · MATH · Week 16 (add one pack per week: copy this file's shape and register it) ---------- */
+const MZ_CONN = [
+  [['Equal to 1', ['8/8', '5/5', '1.00', '12/12']], ['Between 1 and 2', ['10/8', '9/5', '1.54', '7/4']], ['Less than ½', ['1/10', '0.45', '1/5', '0.3']], ['Between ½ and 1', ['2/3', '0.85', '9/10', '0.6']]],
+  [['Perimeter words', ['Around', 'Edge', 'Fence', 'Border']], ['Area words', ['Inside', 'Cover', 'Carpet', 'Square units']], ['Moves', ['Slide', 'Flip', 'Turn', 'Mirror image']], ['Similar triangles', ['Scale factor', 'Same shape', 'Matching sides', 'Proportional']]],
+  [['Multiply by 2', ['2, 4, 8', '5, 10, 20', '4, 8, 16', '3, 6, 12']], ['Add 3', ['1, 4, 7', '10, 13, 16', '2, 5, 8', '20, 23, 26']], ['Multiply by 3', ['1, 3, 9', '2, 6, 18', '4, 12, 36', '5, 15, 45']], ['Add 5', ['0, 5, 10', '7, 12, 17', '3, 8, 13', '15, 20, 25']]],
+  [['Associative', ['Regroup', 'Parentheses', '(a + b) + c', 'Grouping']], ['Commutative', ['Swap', 'Order', 'a + b = b + a', 'Flip-flop']], ['Distributive', ['Spread', 'a(b + c)', 'Multiply each', 'Break apart']], ['Identity', ['Add 0', 'Times 1', 'Stays the same', 'a + 0 = a']]],
+  [['Words for +', ['Total', 'Sum', 'Plus', 'Increase']], ['Words for −', ['Difference', 'Less than', 'Minus', 'Decrease']], ['Words for ×', ['Product', 'Times', 'Groups of', 'Multiply']], ['Words for ÷', ['Quotient', 'Split', 'Share equally', 'Divide']]],
+  [['Kinds of graph', ['Line graph', 'Bar graph', 'Pictograph', 'Histogram']], ['Parts of a graph', ['Title', 'Axis', 'Scale', 'Key']], ['Trends', ['Rising', 'Falling', 'Level', 'Peak']], ['Predicting', ['Forecast', 'Estimate', 'Extend the line', 'Next value']]],
+  [['Rounds to 19', ['18.89', '19.2', '18.6', '19.4']], ['Rounds to 41', ['40.5', '41.4', '40.7', '41.2']], ['Rounds to 60', ['59.9', '60.3', '59.6', '60.4']], ['Rounds to 1', ['0.9', '1.08', '1.3', '0.6']]],
+  [['Squares', ['4', '9', '16', '64']], ['Multiples of 7', ['14', '21', '28', '42']], ['Multiples of 12', ['12', '24', '48', '72']], ['Multiples of 5', ['15', '20', '45', '55']]]
+].map(g => ({groups:g}));
+
+const MZ_WORD = [
+  ['AREA', 'Square units inside a shape'], ['PERIMETER', 'Distance around a shape'], ['TRIANGLE', 'A shape with three sides'], ['RECTANGLE', 'Four sides and four right angles'], ['SQUARE', 'A number times itself'],
+  ['FACTOR', 'A number that divides another evenly'], ['PATTERN', 'Numbers that follow a rule'], ['PROPERTY', 'A rule like associative or commutative'], ['SIMILAR', 'Same shape, different size'], ['FRACTION', 'A part of a whole, like 3/4'],
+  ['DECIMAL', 'A number with a point, like 1.08'], ['NUMBER', 'You can count with it'], ['GRAPH', 'A picture of data'], ['TABLE', 'Rows and columns of data'], ['RATE', 'An amount for each 1 unit'],
+  ['ROUND', 'Change 18.89 to 19'], ['ESTIMATE', 'A close guess made by rounding'], ['PRODUCT', 'The answer to a multiplication'], ['QUOTIENT', 'The answer to a division'], ['DIVIDE', 'Split into equal groups'],
+  ['MULTIPLY', 'Repeated adding'], ['HEIGHT', 'With the base, it gives a triangle’s area'], ['SCALE', 'Tells how much bigger a similar figure is'], ['TOTAL', 'Everything added together'], ['DOUBLE', 'Times two'],
+  ['HALF', 'One of two equal parts'], ['SLIDE', 'Move every point the same way'], ['FLIP', 'Make a mirror image'], ['TURN', 'Spin around a point'], ['LENGTH', 'How long something is'],
+  ['TREND', 'The direction a graph is heading'], ['CARPET', 'Covers a floor, measured in square feet'], ['LAWN', 'Mow it to earn $8']
+];
+const MZ_XW = [[["PROPERTY", 4, 0, "A"], ["RATE", 1, 4, "D"], ["ROUND", 3, 2, "D"], ["PATTERN", 1, 6, "D"], ["CARPET", 1, 0, "D"]], [["OPPOSITE", 4, 0, "A"], ["FLIP", 2, 5, "D"], ["GRAPH", 1, 2, "D"], ["ZERO", 1, 0, "D"], ["NUMBER", 0, 7, "D"]], [["TRIANGLE", 3, 0, "A"], ["FLIP", 1, 2, "D"], ["ZERO", 2, 7, "D"], ["FACTOR", 0, 0, "D"], ["HEIGHT", 0, 5, "D"]], [["PATTERN", 4, 0, "A"], ["RATE", 2, 2, "D"], ["TREND", 1, 6, "D"], ["CARPET", 1, 0, "D"], ["SLIDE", 0, 4, "D"]], [["RECTANGLE", 3, 0, "A"], ["LENGTH", 0, 6, "D"], ["SCALE", 2, 2, "D"], ["ROUND", 3, 0, "D"], ["HEIGHT", 2, 8, "D"]], [["DECIMAL", 3, 0, "A"], ["FLIP", 2, 6, "D"], ["FACTOR", 1, 2, "D"], ["SIMILAR", 1, 4, "D"], ["SLIDE", 0, 0, "D"]], [["ESTIMATE", 3, 0, "A"], ["HEIGHT", 1, 3, "D"], ["SLIDE", 3, 1, "D"], ["AREA", 1, 7, "D"], ["HALF", 2, 5, "D"]], [["NEGATIVE", 3, 0, "A"], ["LENGTH", 2, 7, "D"], ["TOTAL", 0, 3, "D"], ["RATE", 0, 1, "D"], ["DECIMAL", 0, 5, "D"]], [["QUOTIENT", 4, 0, "A"], ["TURN", 4, 3, "D"], ["LENGTH", 0, 7, "D"], ["NUMBER", 0, 5, "D"], ["ROUND", 2, 1, "D"]], [["POSITIVE", 4, 0, "A"], ["SIMILAR", 1, 3, "D"], ["FLIP", 2, 5, "D"], ["CARPET", 0, 7, "D"], ["FACTOR", 0, 1, "D"]]];
+const MZ_CLUES = {"QUOTIENT": "The answer to a division", "POSITIVE": "Greater than zero", "CARPET": "Covers a floor, measured in square feet", "NEGATIVE": "Less than zero", "SCALE": "The ratio between similar figures", "TRIANGLE": "Shape with 3 sides", "TREND": "Direction a graph is heading", "FLIP": "Make a mirror image", "DECIMAL": "Number with a point, like 1.08", "TURN": "Spin around a point", "HALF": "One of two equal parts", "ROUND": "Change 18.89 to 19", "HEIGHT": "Used with the base to find triangle area", "NUMBER": "You can count with it", "AREA": "Square units inside a shape", "GRAPH": "Picture of data with a line or bars", "RECTANGLE": "Four sides and four right angles", "LENGTH": "How long something is", "PATTERN": "Numbers that follow a rule", "SLIDE": "Move every point the same way", "PROPERTY": "Rule like associative or commutative", "OPPOSITE": "Same distance from 0, other side", "TOTAL": "All added together", "RATE": "Amount for each 1 unit", "FACTOR": "A number that divides another evenly", "ZERO": "Neither positive nor negative", "SIMILAR": "Same shape, different size", "ESTIMATE": "A close guess found by rounding"};
+
+/* step chains: nodes [emoji, what happens, step kind]; pal = the choices shown; hide = the steps she fills in */
+const MZ_FORMS = {read:{e:'📖', n:'Read it'}, rename:{e:'🔁', n:'Rename'}, add:{e:'➕', n:'Add'}, sub:{e:'➖', n:'Subtract'}, mul:{e:'✖️', n:'Multiply'}, div:{e:'➗', n:'Divide'}, round:{e:'≈', n:'Round'}, regroup:{e:'📦', n:'Regroup'}, check:{e:'✅', n:'Check'}, compare:{e:'⚖️', n:'Compare'}, predict:{e:'🔮', n:'Predict'}, match:{e:'🔗', n:'Match sides'}, rule:{e:'🔍', n:'Find the rule'}, list:{e:'📝', n:'List'}, align:{e:'📏', n:'Line up'}, zeros:{e:'0️⃣', n:'Add zeros'}, order:{e:'🔢', n:'Order'}};
+const MZ_CHAIN = [
+  {t:'Ribbon problem', n:[['🎀', '12¾ + 8⅔ → 12 9/12 + 8 8/12', 'rename'], ['➕', '20 17/12', 'add'], ['📦', '17/12 = 1 5/12, so 21 5/12', 'regroup'], ['✅', 'About 12.75 + 8.67 ≈ 21.4', 'check']], hide:[0, 2], pal:['rename', 'add', 'regroup', 'check', 'round', 'compare'], notes:['Different bottoms (4 and 3) need a common bottom of 12.', 'Add the whole numbers and add the fractions.', 'An improper fraction is regrouped into a whole number and a fraction.']},
+  {t:'Round trip', n:[['📖', 'Round trip means there and back', 'read'], ['✖️', '2 × 66.4', 'mul'], ['✅', '132.8 miles', 'check']], hide:[0, 1], pal:['read', 'mul', 'div', 'add', 'check'], notes:['“Round trip” means you travel the distance twice.', 'Double the one-way distance.']},
+  {t:'Order decimals', n:[['📏', 'Stack the decimal points', 'align'], ['0️⃣', '1.1 becomes 1.100', 'zeros'], ['⚖️', 'Compare place by place', 'compare'], ['🔢', '1.011 < 1.100 < 1.110', 'order']], hide:[1, 2], pal:['align', 'zeros', 'compare', 'order', 'round', 'add'], notes:['Line up the points first.', 'Zeros at the end do not change the value, but they make comparing easy.', 'Compare from the left, one place at a time.']},
+  {t:'Estimate a sum', n:[['≈', '18.89 → 19 and 40.5 → 41', 'round'], ['➕', '19 + 41', 'add'], ['⚖️', '60 is close to the exact 59.39', 'compare'], ['✅', 'The answer makes sense', 'check']], hide:[0, 2], pal:['round', 'add', 'compare', 'check', 'mul', 'regroup'], notes:['Round each number to a whole number.', 'Add the easy numbers.', 'The estimate and exact answer should be close.']},
+  {t:'Triangle area', n:[['📖', 'Base 10 mm, height 4 mm', 'read'], ['✖️', '10 × 4 = 40', 'mul'], ['➗', 'Half of 40 = 20', 'div'], ['✅', '20 mm²', 'check']], hide:[1, 2], pal:['read', 'mul', 'div', 'add', 'sub', 'check'], notes:['Find the base and the height that goes with it.', 'A triangle is half of a rectangle.', 'Area is measured in square units.']},
+  {t:'Heating bill', n:[['📖', 'Read the line: Jan to Jun', 'read'], ['⚖️', 'It falls, then levels off at $25', 'compare'], ['🔮', 'July and August stay near $25', 'predict'], ['✅', 'Summer: nobody uses the heater', 'check']], hide:[1, 2], pal:['read', 'compare', 'predict', 'add', 'check', 'round'], notes:['Look at the shape of the whole line.', 'Use the trend to guess what comes next.', 'A prediction should make sense for the real situation.']},
+  {t:'Clarence Lake', n:[['🔗', 'Matching sides: 6 km and 24 km', 'match'], ['➗', '24 ÷ 6 = 4, the scale factor', 'div'], ['✖️', '5 × 4 = 20', 'mul'], ['✅', 'The lake is 20 km across', 'check']], hide:[0, 2], pal:['match', 'div', 'mul', 'add', 'check', 'round'], notes:['Find the sides that match in the two triangles.', 'Multiply the other side by the scale factor.', 'Similar figures have sides in the same ratio.']},
+  {t:'Multiply 84 × 63', n:[['✖️', '84 × 3 = 252', 'mul'], ['✖️', '84 × 60 = 5,040', 'mul'], ['➕', '252 + 5,040', 'add'], ['✅', '5,292', 'check']], hide:[2, 3], pal:['mul', 'add', 'sub', 'div', 'check', 'round'], notes:['Multiply by the ones digit.', 'Then by the tens digit.', 'Add the two partial products.']},
+  {t:'Pattern 4, 8, 16, 32', n:[['📖', 'Look at the numbers', 'read'], ['🔍', 'Each one is 2 times the last', 'rule'], ['✖️', '32 × 2 = 64', 'mul'], ['✅', '64, 128, 256', 'check']], hide:[1, 2], pal:['read', 'rule', 'mul', 'add', 'check', 'round'], notes:['Compare neighbors.', 'Apply the rule to the last number.', 'Keep going for the next terms.']},
+  {t:'Squares divisible by 3', n:[['📝', '1, 4, 9, 16, 25, 36, 49', 'list'], ['➗', 'Which divide by 3?', 'div'], ['✅', '9 and 36', 'check']], hide:[0, 1], pal:['list', 'div', 'mul', 'add', 'check'], notes:['List the perfect squares under 50.', 'Test each one for divisibility by 3.']}
+];
+PZ_PACKS.math = {name:'Week 16 · Review', blurb:'Fractions, decimals, patterns, graphs, shapes and operations.', conn:MZ_CONN, word:MZ_WORD, cross:MZ_XW, chain:MZ_CHAIN, forms:MZ_FORMS, formList:Object.keys(MZ_FORMS), clues:MZ_CLUES, ask:'step', head:'Pick the step', pre:'m:',
+  kinds:{word:['word', 'Term Guess', '🔤', 'Guess the math word in 6 tries'], chain:['chain', 'Step Chain', '🔗', 'Name each step of a solution']}};
 
 /* ---------- STUDY GUIDE / BOSS QUIZ / PROGRESS ---------- */
 VIEWS.guide = v => {
@@ -3456,6 +3500,15 @@ VIEWS.me = v => {
     const keep = MODE; Object.keys(S).forEach(k => delete S[k]); const subj = S.subject; Object.assign(S, {m:{}, tab:'me', xp:0, best:0, bossRuns:0, hs:{}, chk:{}, chkM:{}, chkD:{}, gp:{}, mode:keep, subject:subj}); imported = false; initFlock(); dailyCheck();
     save(); drawRing(); toast('Progress reset'); v.replaceChildren(); VIEWS.me(v);
   });
+  /* backup code: copy it somewhere safe, paste it back after reinstalling the app */
+  { const out = h('textarea',{class:'bk',readonly:true,rows:3,hidden:true,'aria-label':'Backup code',style:'width:100%;font:12px monospace;border-radius:10px;border:2px solid var(--line);padding:8px;background:var(--surf);color:var(--ink)'}), inp = h('textarea',{class:'bk-in',rows:3,placeholder:'Paste a backup code here','aria-label':'Paste backup code',style:'width:100%;font:12px monospace;border-radius:10px;border:2px solid var(--line);padding:8px;background:var(--surf);color:var(--ink)'}), note = h('div',{class:'hint'});
+    const mk2 = h('button',{class:'btn ghost',onclick:() => { let code = ''; try { code = 'FQ1:' + btoa(unescape(encodeURIComponent(JSON.stringify(S)))); } catch(e){ note.textContent = 'Could not make a backup code.'; return; } out.value = code; out.hidden = false; out.select && out.select(); let done = false; try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(() => { note.textContent = 'Copied! Paste it into Notes or a message to yourself.'; }, () => { note.textContent = 'Press and hold the code, choose Select All, then Copy.'; }); else done = true; } catch(e){ done = true; } note.textContent = done ? 'Press and hold the code, choose Select All, then Copy.' : 'Copying…'; }},'Save a backup code');
+    let armedR = false, toR; const rb = h('button',{class:'btn ghost',onclick:() => {
+      let o = null; try { const t = inp.value.trim(); if (!t.startsWith('FQ1:')) throw 0; o = JSON.parse(decodeURIComponent(escape(atob(t.slice(4))))); if (!o || typeof o !== 'object' || typeof o.m !== 'object' || typeof o.xp !== 'number') throw 0; } catch(e){ note.textContent = 'That does not look like a backup code. Copy the whole thing, starting with FQ1:'; return; }
+      if (!armedR){ armedR = true; rb.textContent = 'Tap again to replace this phone’s progress'; clearTimeout(toR); toR = setTimeout(() => { armedR = false; rb.textContent = 'Restore from backup'; }, 3000); return; }
+      Object.keys(S).forEach(k => delete S[k]); Object.assign(S, {m:{}, tab:'me', xp:0, best:0, bossRuns:0, hs:{}, chk:{}, subject:'math'}, o, {tab:'me'}); initFlock(); dailyCheck(); save(); setMode(MODES[S.mode] ? S.mode : 'c'); applySubject(); drawRing(); toast('Progress restored'); v.replaceChildren(); VIEWS.me(v);
+    }},'Restore from backup'); rb.dataset.act = 'restore';
+    v.append(h('div',{class:'lbl'},'Backup'), h('div',{class:'card pad col'}, h('div',{class:'hint'},'Progress lives on this phone. Save a backup code before deleting the app, then paste it back later.'), mk2, out, inp, rb, note)); }
   v.append(rs);
 };
 

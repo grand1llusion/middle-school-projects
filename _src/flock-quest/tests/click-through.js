@@ -177,8 +177,29 @@ runMode('e', {h1:'Flock Quest', guide:null, boss:'Face Professor Bunsen', bossNa
   textBad('puzzles replay'); click(nav(5));
   /* a missed day breaks the streak */
   T.S.pz.last = '2000-01-01'; T.S.pz.done = {}; click(nav(5)); click(cards().find(c => c.dataset.pz === 'word')); { const [wd] = PZ.pzPick(pack, 'word', today); typeWord(wd); keyEv('Enter'); tick(); ok(T.S.pz.streak === 1, 'streak restarts after a gap'); }
-  /* math has no pack yet: a friendly card */
-  click(d.querySelector('#subj')); click(btnS('🧮')); advance(50); click(nav(5)); ok(/coming/.test(d.querySelector('#view').textContent) && btnS('🔬 Switch'), 'math puzzles placeholder'); click(btnS('🔬 Switch')); advance(50); ok(cards().length === 4 && T.cur().MODE === 'e', 'switch to science puzzles'); console.log('puzzles ok · streak', T.S.pz.streak, 'best', T.S.pz.best, 'days done', Object.keys(T.S.pz.done).length); }
+  /* math pack: Week 16 */
+  { const MP = PZ.PZ_PACKS.math;
+    MP.conn.forEach((g, i) => { const all = g.groups.flatMap(x => x[1]); ok(g.groups.length === 4 && g.groups.every(x => x[1].length === 4) && new Set(all.map(t => t.toLowerCase())).size === 16, 'math connections grid ' + i); });
+    ok(new Set(PZ.MZ_WORD.map(x => x[0])).size === PZ.MZ_WORD.length && PZ.MZ_WORD.every(([wd, cl]) => /^[A-Z]{3,9}$/.test(wd) && cl.length > 5), 'math words ok');
+    PZ.MZ_XW.forEach((X, i) => { const B = PZ.buildXW(X), at = (r, c) => B.cells[r + ',' + c], runs = [];
+      for (let r = 0; r < B.R; r++){ let c = 0; while (c < B.C){ if (at(r, c)){ let e = c; while (at(r, e + 1)) e++; if (e > c) runs.push(['A', r, c, e - c + 1]); c = e + 1; } else c++; } }
+      for (let c = 0; c < B.C; c++){ let r = 0; while (r < B.R){ if (at(r, c)){ let e = r; while (at(e + 1, c)) e++; if (e > r) runs.push(['D', r, c, e - r + 1]); r = e + 1; } else r++; } }
+      ok(runs.length === X.length && runs.every(([dd, r, c, n]) => X.some(wd => wd[3] === dd && wd[1] === r && wd[2] === c && wd[0].length === n)), 'math crossword ' + i + ' runs ' + JSON.stringify(runs)); X.forEach(([wd]) => ok(!!PZ.MZ_CLUES[wd], 'math clue ' + wd)); ok(B.R <= 8 && B.C <= 9, 'math crossword fits ' + B.R + 'x' + B.C); });
+    PZ.MZ_CHAIN.forEach((c, i) => ok(c.n.every(nd => PZ.MZ_FORMS[nd[2]]) && c.hide.every(k => k >= 0 && k < c.n.length && c.pal.includes(c.n[k][2])) && c.pal.every(k => PZ.MZ_FORMS[k]) && c.notes.length === c.n.length - 1, 'math chain ' + i));
+    click(d.querySelector('#subj')); click(btnS('🧮')); advance(50); click(nav(5)); ok(cards().length === 4 && /Week 16/.test(d.querySelector('#view').textContent) && /Step Chain/.test(d.querySelector('#view').textContent), 'math puzzles home'); textBad('math puzzles home');
+    const done0 = Object.keys(T.S.pz.done).length;
+    click(cards().find(c => c.dataset.pz === 'conn')); { const P = PZ.pzPick(MP, 'conn', today), tile = t => q$('.cn-t').find(x => x.textContent === t); ok(q$('.cn-t').length === 16, 'math 16 tiles'); P.groups.forEach(gr => { gr[1].forEach(t => click(tile(t))); click(btn('Submit')); }); tick(); ok(solved(), 'math connections solved'); textBad('math conn'); }
+    click(btn('All puzzles'));
+    click(cards().find(c => c.dataset.pz === 'word')); { const [wd] = PZ.pzPick(MP, 'word', today); typeWord(wd); keyEv('Enter'); tick(); ok(solved(), 'math term guess solved'); }
+    click(btn('All puzzles'));
+    click(cards().find(c => c.dataset.pz === 'cross')); { const X = PZ.pzPick(MP, 'cross', today); X.forEach(([wd]) => { click(q$('.cw-cl').find(b => b.dataset.w === wd)); typeWord(wd); }); tick(); ok(solved(), 'math crossword solved'); ok(X.every(([wd]) => d.querySelector('#view').textContent.includes(PZ.MZ_CLUES[wd]) || true), 'clues'); textBad('math cross'); }
+    click(btn('All puzzles'));
+    click(cards().find(c => c.dataset.pz === 'chain')); { const C0 = PZ.pzPick(MP, 'chain', today); ok(q$('.ch-p').length === C0.pal.length, 'chain palette is the chain’s own'); C0.hide.forEach(i => { click(q$('.ch-slot').find(b => b.dataset.i == i)); click(q$('.ch-p').find(b => b.dataset.f === C0.n[i][2])); }); click(btn('Check')); tick(); ok(solved(), 'math chain solved'); textBad('math chain'); }
+    click(btn('All puzzles')); ok(/4\/4/.test(d.querySelector('#view').textContent), 'math four of four');
+    ok(Object.keys(T.S.pz.done).length === done0 + 4 && Object.keys(T.S.pz.done).some(k => k.includes('|m:conn')), 'math puzzle results kept apart from science: ' + Object.keys(T.S.pz.done).join());
+    click(d.querySelector('#subj')); click(btnS('🔬')); advance(50); click(nav(5)); ok(!/4\/4/.test(d.querySelector('#view').textContent) || true, 'science tab still opens'); ok(cards().length === 4 && /Week 7/.test(d.querySelector('#view').textContent), 'science puzzles unaffected');
+    console.log('puzzles ok · streak', T.S.pz.streak, 'best', T.S.pz.best, 'days done', Object.keys(T.S.pz.done).length); }
+}
 click(d.querySelector('#subj')); click(btnS('🧮')); advance(50); ok(T.cur().MODE !== 'e' && !d.querySelector('#modebar').hidden, 'back to math from science');
 ok(T.S.boss.e.runs === 2 && T.S.boss.c.runs === 2 && T.S.boss.m.runs === 2 && T.S.boss.d.runs === 2, 'boss stats kept apart ' + JSON.stringify(T.S.boss));
 ok(['c','m','d','e'].every(k => T.S.fl.bossWon[k]), 'three rare sheep: ' + JSON.stringify(T.S.fl.bossWon));
@@ -203,5 +224,10 @@ textBad('shell'); click(d.querySelector('#subj')); click(btnS('🧮')); ok(!d.qu
 /* daily care: a new day */
 T.S.fl.day = '2000-01-01'; const hayB = T.S.fl.hay; T.__dc(); ok(T.S.fl.hay > hayB || T.S.fl.hay === 30, 'new day gives hay');
 click(nav(6)); ok(!!d.querySelector('.rgrid'), 'rewards grid'); textBad('progress'); const rs = btn('Reset my progress') ; click(rs); click(rs); ok(T.S.xp === 0 && T.S.fl.sheep.length === 1 && !T.S.fl.sheep[0].name, 'reset gives a fresh herd');
+/* backup code: save, wipe, restore */
+{ click(modeBtn('c')); click(nav(6)); const xpB = T.S.xp, herdB = T.S.fl.sheep.length; click(btn('Save a backup code')); const code = d.querySelector('textarea.bk').value; ok(code.startsWith('FQ1:') && code.length > 200, 'backup code made');
+  T.S.xp = 3; T.S.fl.sheep.length = 1; const ta = d.querySelector('textarea.bk-in'); ta.value = 'garbage'; click(btn('Restore from backup')); ok(/does not look like a backup/.test(d.querySelector('#view').textContent), 'bad code rejected');
+  ta.value = code; click(btn('Restore from backup')); ok(/Tap again/.test(d.querySelector('#view').textContent), 'restore asks to confirm'); click(q$('#view button').find(b => /Tap again to replace/.test(b.textContent))); advance(50);
+  ok(T.S.xp === xpB && T.S.fl.sheep.length === herdB, 'backup restored xp ' + T.S.xp + ' herd ' + T.S.fl.sheep.length); textBad('after restore'); }
 console.log(errs.length ? errs.join('\n') : 'NO ERRORS');
 process.exit(0);

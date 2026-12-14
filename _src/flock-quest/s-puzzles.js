@@ -49,6 +49,7 @@ const PZ_CHAIN = [
 ];
 const CHAIN_FORMS = ['chemical', 'electrical', 'gravitational', 'mechanical', 'nuclear', 'radiant', 'sound', 'thermal', 'elastic'];
 
+let PZ_CUR = {forms:null, list:null, clues:null, ask:'form of energy', head:'Forms of energy', pre:''};
 const PZ_PACKS = {
   sci:{name:'Week 7 · Energy', blurb:'Kinetic and potential energy, forms of energy and energy changes.', conn:PZ_CONN, word:PZ_WORD, cross:PZ_XW, chain:PZ_CHAIN}
 };
@@ -138,9 +139,9 @@ function playCross(box, P, done){
     cellEls[key(r, c)] = b; grid.append(b);
   }
   const lists = h('div',{class:'cw-lists'}), cl = wd => `${wd.n}${wd.d === 'A' ? ' Across' : ' Down'}`;
-  const wordClue = wd => `${cl(wd)}: ${XW_CLUE[wd.w]} (${wd.w.length})`;
+  const wordClue = wd => `${cl(wd)}: ${PZ_CUR.clues[wd.w]} (${wd.w.length})`;
   const pickWord = wd => { if (over) return; cur = wd; const k = wd.cells.findIndex(p => !val[key(p[0], p[1])]); at = k < 0 ? 0 : k; paint(); };
-  ['A', 'D'].forEach(d => lists.append(h('div',{class:'col',style:'gap:4px'}, h('div',{class:'lbl'}, d === 'A' ? 'Across' : 'Down'), ...X.words.filter(w => w.d === d).sort((a, b) => a.n - b.n).map(wd => h('button',{class:'cw-cl','data-w':wd.w,onclick:() => pickWord(wd)}, h('b',{}, wd.n + '. '), XW_CLUE[wd.w] + ` (${wd.w.length})`)))));
+  ['A', 'D'].forEach(d => lists.append(h('div',{class:'col',style:'gap:4px'}, h('div',{class:'lbl'}, d === 'A' ? 'Across' : 'Down'), ...X.words.filter(w => w.d === d).sort((a, b) => a.n - b.n).map(wd => h('button',{class:'cw-cl','data-w':wd.w,onclick:() => pickWord(wd)}, h('b',{}, wd.n + '. '), PZ_CUR.clues[wd.w] + ` (${wd.w.length})`)))));
   function paint(){
     const act = new Set(cur.cells.map(p => key(p[0], p[1]))), here = key(...cur.cells[at]);
     Object.entries(cellEls).forEach(([k, b]) => { b.lastChild.textContent = val[k] || ''; b.classList.toggle('in', act.has(k)); b.classList.toggle('on', k === here); b.classList.toggle('bad', bad.has(k)); });
@@ -168,24 +169,24 @@ function playCross(box, P, done){
 /* ----- Energy Chain ----- */
 function playChain(box, P, done){
   const fill = {}; P.hide.forEach(i => fill[i] = null); const state = {}; let tries = 4, over = false, act = P.hide[0];
-  const list = h('div',{class:'col',style:'gap:4px'}), msg = h('div',{class:'hint c'}, `Fill each ? with the form of energy. You have ${tries} checks.`), pal = h('div',{class:'ch-pal'});
+  const list = h('div',{class:'col',style:'gap:4px'}), msg = h('div',{class:'hint c'}, `Fill each ? with the ${PZ_CUR.ask}. You have ${tries} checks.`), pal = h('div',{class:'ch-pal'});
   const paint = () => {
     list.replaceChildren(...P.n.flatMap((nd, i) => {
       const hid = P.hide.includes(i), f = fill[i], st = state[i];
       const row = h('div',{class:'ch-row'}, h('span',{class:'em'}, nd[0]), h('span',{class:'lab'}, nd[1]),
-        hid ? h('button',{class:'ch-slot' + (act === i && !over ? ' act' : '') + (st ? ' ' + st : ''),'data-i':i,disabled:over || st === 'good',onclick:() => { act = i; paint(); }}, f ? FORMS[f].e + ' ' + FORMS[f].n : '?') : h('span',{class:'ch-fix'}, FORMS[nd[2]].e + ' ' + FORMS[nd[2]].n));
+        hid ? h('button',{class:'ch-slot' + (act === i && !over ? ' act' : '') + (st ? ' ' + st : ''),'data-i':i,disabled:over || st === 'good',onclick:() => { act = i; paint(); }}, f ? PZ_CUR.forms[f].e + ' ' + PZ_CUR.forms[f].n : '?') : h('span',{class:'ch-fix'}, PZ_CUR.forms[nd[2]].e + ' ' + PZ_CUR.forms[nd[2]].n));
       return [row, i < P.n.length - 1 ? h('div',{class:'ch-arrow'}, h('span',{}, '↓'), over ? h('small',{}, P.notes[i]) : null) : null];
     }).filter(Boolean));
     pal.querySelectorAll('button').forEach(b => b.disabled = over);
   };
-  CHAIN_FORMS.forEach(k => pal.append(h('button',{class:'ch-p','data-f':k,onclick:() => { if (over || act == null || state[act] === 'good') return; fill[act] = k; state[act] = ''; const nxt = P.hide.find(i => i !== act && state[i] !== 'good' && !fill[i]); if (nxt != null) act = nxt; paint(); }}, FORMS[k].e + ' ' + FORMS[k].n)));
+  (P.pal || PZ_CUR.list).forEach(k => pal.append(h('button',{class:'ch-p','data-f':k,onclick:() => { if (over || act == null || state[act] === 'good') return; fill[act] = k; state[act] = ''; const nxt = P.hide.find(i => i !== act && state[i] !== 'good' && !fill[i]); if (nxt != null) act = nxt; paint(); }}, PZ_CUR.forms[k].e + ' ' + PZ_CUR.forms[k].n)));
   const check = h('button',{class:'btn hlb',onclick:() => {
     if (over) return; if (P.hide.some(i => !fill[i])){ toast('Fill every ? first'); return; }
     let all = true; P.hide.forEach(i => { const ok = fill[i] === P.n[i][2]; state[i] = ok ? 'good' : 'bad'; if (!ok) all = false; });
     tries--; if (all || tries <= 0){ over = true; P.hide.forEach(i => { fill[i] = P.n[i][2]; state[i] = 'good'; }); paint(); check.hidden = true; done(all, h('div',{class:'hint'}, all ? `Solved with ${4 - tries} check${4 - tries > 1 ? 's' : ''}.` : 'The answers are filled in above, with the reason for each change.')); }
     else { msg.textContent = `Not yet. Green ones are right. ${tries} check${tries > 1 ? 's' : ''} left.`; P.hide.forEach(i => { if (state[i] === 'bad'){ fill[i] = null; } }); act = P.hide.find(i => state[i] !== 'good'); paint(); }
   }}, 'Check');
-  box.append(h('div',{class:'c'}, h('b',{style:'font:600 17px var(--fd)'}, P.t)), msg, list, h('div',{class:'lbl'},'Forms of energy'), pal, check); paint();
+  box.append(h('div',{class:'c'}, h('b',{style:'font:600 17px var(--fd)'}, P.t)), msg, list, h('div',{class:'lbl'}, PZ_CUR.head), pal, check); paint();
 }
 
 /* ----- the Puzzles tab ----- */
@@ -207,28 +208,30 @@ VIEWS.puzzles = v => {
       h('button',{class:'btn hlb',onclick:() => { S.subject = 'sci'; save(); applySubject(); go('puzzles'); }}, '🔬 Switch to Adv Science')));
     return;
   }
+  PZ_CUR = {forms:pack.forms || FORMS, list:pack.formList || CHAIN_FORMS, clues:pack.clues || XW_CLUE, ask:pack.ask || 'form of energy', head:pack.head || 'Forms of energy', pre:pack.pre || ''};
+  const KINDS = PZ_KINDS.map(k => (pack.kinds && pack.kinds[k[0]]) || k), pre = PZ_CUR.pre, zk = (d, k) => d + '|' + pre + k;
   const today = dayStr(); let day = today;
   const days = Array.from({length:7}, (_, i) => { const d = new Date(); d.setDate(d.getDate() - i); return dayStr(d); });
   const dlabel = (ds, i) => i === 0 ? 'Today' : i === 1 ? 'Yest.' : new Date(ds + 'T12:00:00').toLocaleDateString('en-US', {weekday:'short'});
   const home = () => {
     if (cleanup){ cleanup(); cleanup = null; }
-    const z = pzState(), solved = PZ_KINDS.filter(([k]) => (z.done[day + '|' + k] || {}).win).length, sd = new Date(day + 'T12:00:00');
+    const z = pzState(), solved = KINDS.filter(([k]) => (z.done[zk(day, k)] || {}).win).length, sd = new Date(day + 'T12:00:00');
     v.replaceChildren(
       h('div',{class:'card pad col'}, h('div',{class:'row sp',style:'flex-wrap:nowrap'}, h('div',{}, h('b',{style:'font:600 18px var(--fd)'}, 'Daily puzzles'), h('div',{class:'hint'}, pack.name + ' · ' + pack.blurb)), h('span',{style:'font-size:30px'}, '🧩')),
         h('div',{class:'grid2'}, h('div',{class:'card pad c'}, h('div',{class:'lbl'},'Puzzle streak'), h('b',{style:'font:600 26px var(--fd)'}, '🔥 ' + pzLive())), h('div',{class:'card pad c'}, h('div',{class:'lbl'}, day === today ? 'Solved today' : 'Solved that day'), h('b',{style:'font:600 26px var(--fd)'}, `${solved}/4`))),
         h('div',{class:'hint'}, 'Solve any puzzle today to keep your streak. Older days are for practice: +8 XP the first time you solve one.')),
       seg(days.map((d, i) => [d, dlabel(d, i)]), day, k => { day = k; home(); }),
       h('div',{class:'lbl'}, sd.toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric'})),
-      ...PZ_KINDS.map(([k, name, em, blurb]) => { const r = z.done[day + '|' + k]; return h('button',{class:'card mrow u-' + 'wxdw'[PZ_KINDS.findIndex(x => x[0] === k)],style:'width:100%;text-align:left','data-pz':k,onclick:() => play(k)},
+      ...KINDS.map(([k, name, em, blurb]) => { const r = z.done[zk(day, k)]; return h('button',{class:'card mrow u-' + 'wxdw'[KINDS.findIndex(x => x[0] === k)],style:'width:100%;text-align:left','data-pz':k,onclick:() => play(k)},
         h('span',{class:'ico'}, em), h('div',{}, h('div',{class:'nm'}, name), h('div',{class:'hint'}, blurb)), h('span',{class:'pct',style:r && r.win ? 'color:var(--ok)' : r ? 'color:var(--no)' : ''}, r && r.win ? '✓' : r ? 'Retry' : '→')); }));
     window.scrollTo(0, 0);
   };
   const play = kind => {
     if (cleanup){ cleanup(); cleanup = null; }
-    const P = pzPick(pack, kind, day), K = PZ_KINDS.find(x => x[0] === kind), box = h('div',{class:'col'});
+    const P = pzPick(pack, kind, day), K = KINDS.find(x => x[0] === kind), box = h('div',{class:'col'});
     v.replaceChildren(h('div',{class:'row sp',style:'flex-wrap:nowrap'}, backBtn('Puzzles', home), h('div',{style:'text-align:right'}, h('b',{style:'font:600 18px var(--fd)'}, K[2] + ' ' + K[1]), h('div',{class:'hint'}, day === today ? 'Today' : day))), box);
     const fin = (win, node) => {
-      const msg = pzRecord(day, kind, win), res = h('div',{class:'card pad col c',style:'border:2px solid var(--' + (win ? 'ok' : 'no') + ')'}, h('div',{style:'font-size:36px'}, win ? '🎉' : '🤔'), h('h2',{style:'font-size:22px'}, win ? 'Solved!' : 'Not this time'), msg ? h('div',{class:'hint',style:'color:var(--ink)'}, msg) : null, node);
+      const msg = pzRecord(day, pre + kind, win), res = h('div',{class:'card pad col c',style:'border:2px solid var(--' + (win ? 'ok' : 'no') + ')'}, h('div',{style:'font-size:36px'}, win ? '🎉' : '🤔'), h('h2',{style:'font-size:22px'}, win ? 'Solved!' : 'Not this time'), msg ? h('div',{class:'hint',style:'color:var(--ink)'}, msg) : null, node);
       box.append(res, h('div',{class:'grid2'}, h('button',{class:'btn hlb',onclick:() => play(kind)}, win ? 'Play again' : 'Try again'), h('button',{class:'btn ghost',onclick:home}, 'All puzzles')));
       if (cleanup){ cleanup(); cleanup = null; } setTimeout(() => res.scrollIntoView({block:'nearest', behavior:'smooth'}), 30);
     };

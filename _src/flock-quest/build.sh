@@ -5,7 +5,7 @@
 #   build/_page.html  full HTML document for local phone-size screenshots
 set -e
 cd "$(dirname "$0")"; mkdir -p build
-PARTS="s-core.js s-data.js s-mdata.js s-ddata.js s-edata.js s-gen.js s-mgen.js s-dgen.js s-egen.js s-engine.js s-learn.js s-mlearn.js s-dlearn.js s-elearn.js s-games.js s-mgames.js s-dgames.js s-egames.js s-puzzles.js s-views.js s-sheep.js s-boss.js s-flock.js s-boot.js"
+PARTS="s-core.js s-data.js s-mdata.js s-ddata.js s-edata.js s-gen.js s-mgen.js s-dgen.js s-egen.js s-engine.js s-learn.js s-mlearn.js s-dlearn.js s-elearn.js s-games.js s-mgames.js s-dgames.js s-egames.js s-wk.js s-t2.js s-wlearn.js s-tlearn.js s-puzzles.js s-views.js s-sheep.js s-boss.js s-flock.js s-boot.js"
 EXPORTS="PZ:{PZ_KINDS,PZ_PACKS,PZ_XW,XW_CLUE,PZ_WORD,PZ_CONN,PZ_CHAIN,CHAIN_FORMS,buildXW,pzPick,dayNum,FORMS,CONV,KP_K,KP_P,FACTS,TFS,SCENES,GAMES_E,FIX:typeof FIX!=='undefined'?FIX:null},BOSSES,SUBJECTS,openMission,sheepFor,__dc:()=>dailyCheck(),dailyCheck,GENS,MODES,setMode,runSet,S,SK,partMax,grade,isRight,parseNum,answerText,N,VIEWS,go,mast,lvl,qv,Q,cur:()=>({GUIDE,PARTS,SHORT,STEPS,buildBoss,SKILLS,UNITS,GAMES,CARDS,LAB,READY,MODE})"
 { cat s-head.html; echo "<script>"; echo "(()=>{'use strict';"; for f in $PARTS; do cat "$f"; echo; done; echo "})();"; echo "</script>"; } > build/index.html
 EXPORTS="$EXPORTS" python3 - <<'PY'

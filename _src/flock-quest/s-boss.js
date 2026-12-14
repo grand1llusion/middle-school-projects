@@ -54,6 +54,15 @@ BOSSES.splice(3, 0, {key:'e', mode:'e', subj:'sci', tag:'Energy & transformation
    art:goatSVG({name:'Professor Billy Bunsen', coat:'#F1F1EC', trim:'#E58A2B', fur:'#E8DDC8', snout:'#F6F1E3', beard:'#B8AD92', horn:'#7A6A50', eye:'#F6F1E3', staff:true, glow:'#F4A340', cape:'#E9EEF2'}),
    blurb:'The professor turns every energy into trouble. 15 problems on kinetic and potential energy, forms of energy, energy changes and graphs.', btn:'Face Professor Bunsen', foot:'90% or better shuts down his lab. New problems every try.', win:'Professor Bunsen’s lab goes dark! 🎉', hurt:'The professor’s beakers are bubbling over. Fix the misses.', lose:'Boom! Review the energy and retry.',
    rare:{sex:'ewe', name:'Ember', wool:'ember', face:'tan', trait:'Bouncy', line:'A warm, glowing lamb rescued from the professor’s lab.'}, build:() => MODES.e.boss()});
+BOSSES.splice(4, 0,
+  {key:'w', mode:'w', tag:'Week 16 review', name:'Professor Pop Quiz',
+   art:goatSVG({name:'Professor Pop Quiz', coat:'#2F5F8A', trim:'#F2D77A', fur:'#E4EDF5', snout:'#F6F1E3', beard:'#B8C7D6', horn:'#6B5BA8', eye:'#F6F1E3', hat:'#2F5F8A', band:'#F2D77A', glow:'#8FC1E8'}),
+   blurb:'Surprise! 15 problems from the Week 16 homework: compare, patterns, graphs, shapes, facts and fractions.', btn:'Face Professor Pop Quiz', foot:'90% or better wins. New problems every try.', win:'The pop quiz is passed! 🎉', hurt:'Close! Fix the misses.', lose:'Review a few skills and try again.',
+   rare:{sex:'ewe', name:'Penny', wool:'sky', face:'tan', trait:'Curious', line:'A bright lamb who aced the surprise quiz.'}, build:() => MODES.w.boss()},
+  {key:'t', mode:'t', tag:'Module 2 practice test', name:'Mr. Mix-Up',
+   art:goatSVG({name:'Mr. Mix-Up', coat:'#8A4F2F', trim:'#F5ECBE', fur:'#EFE1CC', snout:'#F6F1E3', beard:'#C9A97E', horn:'#7656B0', eye:'#F6F1E3', spiral:true, glow:'#F4A340'}),
+   blurb:'Mr. Mix-Up scrambles signs and stories. 15 problems from the Module 2 practice test, with plenty of story questions.', btn:'Face Mr. Mix-Up', foot:'90% or better untangles him. New problems every try.', win:'Mr. Mix-Up is untangled! 🎉', hurt:'He is still dizzy. Fix the misses.', lose:'Review the story lab and try again.',
+   rare:{sex:'ram', name:'Mixie', wool:'butter', face:'brown', trait:'Silly', line:'A giggly lamb who finally got the signs straight.'}, build:() => MODES.t.boss()});
 const bossByKey = k => BOSSES.find(b => b.key === k);
 const oneSeg = (n, cls) => `<div class="hpseg ${cls || ''}" aria-hidden="true">${Array.from({length:n}, () => '<i></i>').join('')}</div>`;
 

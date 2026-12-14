@@ -66,7 +66,7 @@ function drawRing(){
   $('#h1').textContent = 'Flock Quest';
 }
 const bossStat = (k) => { S.boss = S.boss || {c:{best:S.best || 0, runs:S.bossRuns || 0}, m:{best:0, runs:0}}; k = k || MODE; return S.boss[k] || (S.boss[k] = {best:0, runs:0}); };
-const chk = () => MODE === 'c' ? (S.chk = S.chk || {}) : MODE === 'm' ? (S.chkM = S.chkM || {}) : MODE === 'e' ? (S.chkE = S.chkE || {}) : (S.chkD = S.chkD || {});
+const chk = () => MODE === 'c' ? (S.chk = S.chk || {}) : MODE === 'm' ? (S.chkM = S.chkM || {}) : MODE === 'e' ? (S.chkE = S.chkE || {}) : MODE === 'w' ? (S.chkW = S.chkW || {}) : MODE === 't' ? (S.chkT = S.chkT || {}) : (S.chkD = S.chkD || {});
 const gpKey = k => MODE === 'c' ? k : MODE + ':' + k;
 function setMode(m){
   const M = MODES[m] ? m : 'c', X = MODES[M]; MODE = M; S.mode = M; if (M !== 'e') S.modeMath = M;
@@ -76,7 +76,7 @@ function setMode(m){
 }
 function buildModebar(){
   const bar = $('#modebar');
-  [['c','<b>±</b> Add · Sub'],['m','<b>×÷</b> Mult · Div'],['d','<b>0.3̄</b> Decimals']].forEach(([k, lab]) => bar.append(h('button',{'data-m':k,html:lab,onclick:() => { if (k === MODE) return; if (cleanup){ cleanup(); cleanup = null; } setMode(k); save(); drawRing(); go(VIEWS[S.tab] ? S.tab : 'learn'); toast({c:'Add & subtract', m:'Multiply & divide', d:'Dividing & decimals'}[k]); }})));
+  [['c','<b>±</b><span>Add·Sub</span>'],['m','<b>×÷</b><span>Mult·Div</span>'],['d','<b>0.3̄</b><span>Decimals</span>'],['w','<b>📓</b><span>Week 16</span>'],['t','<b>🧪</b><span>Test 2</span>']].forEach(([k, lab]) => bar.append(h('button',{'data-m':k,html:lab,onclick:() => { if (k === MODE) return; if (cleanup){ cleanup(); cleanup = null; } setMode(k); save(); drawRing(); go(VIEWS[S.tab] ? S.tab : 'learn'); toast({c:'Add & subtract', m:'Multiply & divide', d:'Dividing & decimals', w:'Week 16 review', t:'Module 2 practice test'}[k]); }})));
 }
 function bump(id, d){ S.m[id] = Math.max(0, Math.min(100, mast(id) + d)); save(); drawRing(); }
 function xp(n){ const was = lvl(); S.xp += n; save(); drawRing(); HOOKS.xp.forEach(f => f(n)); if (lvl() > was) toast('Level up! Level ' + lvl()); }

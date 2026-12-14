@@ -1,7 +1,7 @@
 {
   "name": "Flock Quest",
   "short_name": "Flock Quest",
-  "description": "Flock Quest: math and science rescue missions, boss battles and daily puzzles",
+  "description": "Adv Math 7 and Adv Science study quests: rescue sheep, face bosses, play games and puzzles.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

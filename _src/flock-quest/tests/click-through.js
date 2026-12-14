@@ -119,6 +119,14 @@ runMode('d', {h1:'Flock Quest', guide:'58/58', boss:'Face Billy the Repeater', b
   click(nav(0)); click(heads()[0]); { const body = heads()[0].nextSibling; click(q$('.chip', body).find(c => c.textContent === '−90 ÷ 0')); ok(/undefined/.test(body.textContent), 'undefined division'); }
   click(heads()[2]); { const body = heads()[2].nextSibling; for (let k = 0; k < 8; k++){ const b = q$('.btn', body).find(x => /Next digit/.test(x.textContent)); if (b && !b.disabled) click(b); } ok(/loop/.test(body.textContent), 'L23 3/11 loops: ' + body.textContent.slice(0, 120)); }
 }});
+runMode('w', {h1:'Flock Quest', guide:null, boss:'Face Professor Pop Quiz', bossName:'Professor Pop Quiz', labChecks: heads => {
+  click(nav(0)); click(heads()[0]); { const body = heads()[0].nextSibling; ok(/8\/8 = 1/.test(body.textContent), 'compare lab explains 8/8'); }
+  click(heads()[6]); { const body = heads()[6].nextSibling; ok(/21/.test(body.textContent) && /5/.test(body.textContent), 'fractions lab shows 21 5/12'); }
+}});
+runMode('t', {h1:'Flock Quest', guide:null, boss:'Face Mr. Mix-Up', bossName:'Mr. Mix-Up', labChecks: heads => {
+  click(nav(0)); click(heads()[4]); { const body = heads()[4].nextSibling; ok(/3 1\/8|3\u215b|−3/.test(body.textContent) && /Fact 4/.test(body.textContent), 'Number 10 lab has facts and the answer'); click(q$('.chip', body).find(x => x.textContent.includes('Diver'))); ok(/diver/i.test(body.textContent) && /sinks/.test(body.textContent), 'Number 10 lab switches to the diver story');
+    click(q$('.chip', body).find(x => x.textContent.startsWith('−2'))); ok(/1/.test(body.textContent) && /2\/3/.test(body.textContent), 'Number 10 lab other numbers'); }
+}});
 runMode('e', {h1:'Flock Quest', guide:null, boss:'Face Professor Bunsen', bossName:'Professor Billy Bunsen', labChecks: heads => {
   click(nav(0)); click(heads()[0]); { const body = heads()[0].nextSibling; ok(/Potential|Kinetic/.test(body.textContent), 'kinetic/potential lab ' + body.textContent.slice(0,120)); }
 }});

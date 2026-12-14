@@ -3,7 +3,9 @@
    The server keeps one private save slot per kid ("flock-quest") and never looks inside it. */
 var ACCT_READY = false;            /* var: save() may call acctSoon() before this file has run */
 const ACCT_KEY = 'flock-quest-acct-v1', OLD_COPY_KEY = 'flock-quest-replaced-v1';
-const CLOUD = { api:'https://ye4s7c5kf8.execute-api.us-west-2.amazonaws.com', region:'us-west-2', app:'flock-quest', client:'4tuo3rkbgh9rh0da2qtmeck9bc' };
+/* The three __CLOUD_*__ values are filled in by build.sh from config.json (private, not in the repo). With no config the Cloud save card stays hidden and the app is phone-only. */
+const CLOUD = { api:'__CLOUD_API__', region:'__CLOUD_REGION__', app:'flock-quest', client:'__CLOUD_CLIENT__' };
+const CLOUD_ON = /^https:\/\//.test(CLOUD.api);
 const lsj = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch(e){ return d; } };
 const lss = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
 let A = lsj(ACCT_KEY, {}); if (!A || typeof A !== 'object') A = {};
@@ -125,6 +127,7 @@ async function acctEnter(path, name, pin){
 function acctOut(){ clearTimeout(syncTimer); clearTimeout(retryTimer); retryOn = false; A = { name:A.name, pid:A.pid, rev:A.rev, sig:A.sig }; pushedSig = A.sig || ''; saveA(); status = 'signedout'; }
 function acctBoot(){
   ACCT_READY = true;
+  if (!CLOUD_ON) return;
   document.addEventListener('visibilitychange', () => { if (!signedIn()) return; if (document.visibilityState === 'visible') acctPull(); else if (sigOf() !== pushedSig) acctPush(); });
   window.addEventListener('online', () => { retryN = 0; acctPull(); });
   if (signedIn()) setTimeout(acctPull, 300);
@@ -148,6 +151,7 @@ function pinPad(onDone){
   return { el:h('div',{class:'col'}, dots, pad), reset:() => { pin = ''; paint(); } };
 }
 function acctCard(){
+  if (!CLOUD_ON) return h('div',{hidden:true});
   const box = h('div',{class:'card pad col acct'});
   let step = 'home', names = [], seen = [], pick = '', first = '', note = '', pending = null;
   const say = t => h('div',{class:'hint'}, t);

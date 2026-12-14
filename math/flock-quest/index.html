@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Flock Quest: rescue the flock with Adv Math 7 and Adv Science practice, puzzles and boss quizzes.">
+<meta name="description" content="Adv Math 7 and Adv Science study quest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -3470,7 +3470,9 @@ PZ_PACKS.math = {name:'Week 16 · Review', blurb:'Fractions, decimals, patterns,
    The server keeps one private save slot per kid ("flock-quest") and never looks inside it. */
 var ACCT_READY = false;            /* var: save() may call acctSoon() before this file has run */
 const ACCT_KEY = 'flock-quest-acct-v1', OLD_COPY_KEY = 'flock-quest-replaced-v1';
-const CLOUD = { api:'https://ye4s7c5kf8.execute-api.us-west-2.amazonaws.com', region:'us-west-2', app:'flock-quest', client:'4tuo3rkbgh9rh0da2qtmeck9bc' };
+/* The three __CLOUD_*__ values are filled in by build.sh from config.json (private, not in the repo). With no config the Cloud save card stays hidden and the app is phone-only. */
+const CLOUD = { api:'', region:'us-west-2', app:'flock-quest', client:'' };
+const CLOUD_ON = /^https:\/\//.test(CLOUD.api);
 const lsj = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch(e){ return d; } };
 const lss = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
 let A = lsj(ACCT_KEY, {}); if (!A || typeof A !== 'object') A = {};
@@ -3592,6 +3594,7 @@ async function acctEnter(path, name, pin){
 function acctOut(){ clearTimeout(syncTimer); clearTimeout(retryTimer); retryOn = false; A = { name:A.name, pid:A.pid, rev:A.rev, sig:A.sig }; pushedSig = A.sig || ''; saveA(); status = 'signedout'; }
 function acctBoot(){
   ACCT_READY = true;
+  if (!CLOUD_ON) return;
   document.addEventListener('visibilitychange', () => { if (!signedIn()) return; if (document.visibilityState === 'visible') acctPull(); else if (sigOf() !== pushedSig) acctPush(); });
   window.addEventListener('online', () => { retryN = 0; acctPull(); });
   if (signedIn()) setTimeout(acctPull, 300);
@@ -3615,6 +3618,7 @@ function pinPad(onDone){
   return { el:h('div',{class:'col'}, dots, pad), reset:() => { pin = ''; paint(); } };
 }
 function acctCard(){
+  if (!CLOUD_ON) return h('div',{hidden:true});
   const box = h('div',{class:'card pad col acct'});
   let step = 'home', names = [], seen = [], pick = '', first = '', note = '', pending = null;
   const say = t => h('div',{class:'hint'}, t);
@@ -3741,7 +3745,7 @@ VIEWS.me = v => {
       if (!armedR){ armedR = true; rb.textContent = 'Tap again to replace this phone’s progress'; clearTimeout(toR); toR = setTimeout(() => { armedR = false; rb.textContent = 'Restore from backup'; }, 3000); return; }
       lss(OLD_COPY_KEY, S); Object.keys(S).forEach(k => delete S[k]); Object.assign(S, {m:{}, tab:'me', xp:0, best:0, bossRuns:0, hs:{}, chk:{}, subject:'math'}, o, {tab:'me'}); initFlock(); dailyCheck(); save(); setMode(MODES[S.mode] ? S.mode : 'c'); applySubject(); drawRing(); toast('Progress restored'); v.replaceChildren(); VIEWS.me(v);
     }},'Restore from backup'); rb.dataset.act = 'restore';
-    v.append(h('div',{class:'lbl'},'Backup'), h('div',{class:'card pad col'}, h('div',{class:'hint'},'No account? Progress lives on this phone only. Save a backup code before deleting the app, then paste it back later.'), mk2, out, inp, rb, note)); }
+    v.append(h('div',{class:'lbl'},'Backup'), h('div',{class:'card pad col'}, h('div',{class:'hint'},(CLOUD_ON ? 'No account? ' : '') + 'Progress lives on this phone only. Save a backup code before deleting the app, then paste it back later.'), mk2, out, inp, rb, note)); }
   v.append(rs);
 };
 

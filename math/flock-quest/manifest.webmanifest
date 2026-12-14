@@ -1,7 +1,7 @@
 {
   "name": "Flock Quest",
   "short_name": "Flock Quest",
-  "description": "Flock Quest: rescue the flock with Adv Math 7 and Adv Science practice, puzzles and boss quizzes.",
+  "description": "Adv Math 7 and Adv Science study quest",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

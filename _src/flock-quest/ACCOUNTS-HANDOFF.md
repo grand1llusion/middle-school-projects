@@ -14,9 +14,9 @@ updated: 2026-12-13
 
 | Piece | State |
 |---|---|
-| Flock Quest app with sign-in and cloud sync (`_src/flock-quest/s-acct.js`) | Built, tested, **published** (commit `d5bd53e`). Until the backend is deployed, the Progress tab says "Accounts are not switched on yet" and everything keeps saving on the phone. |
+| Flock Quest app with sign-in and cloud sync (`_src/flock-quest/s-acct.js`) | Built and tested. The published build has **no API address**, so the Cloud save card is hidden and it is phone-only with backup codes until step 6 below. |
 | Backend save slot `GET/PUT /v1/players/{playerId}/apps/{appId}` (`infra/meow-math/lambda/handlers/apps.ts`) | Built and tested (52 backend tests). **Not deployed.** |
-| Animal-name + 4-digit PIN sign-in for Meow Math (`infra/meow-math`) | Built earlier, **not deployed**. The live stack at `https://ye4s7c5kf8.execute-api.us-west-2.amazonaws.com` is still the old parent-email version. |
+| Animal-name + 4-digit PIN sign-in for Meow Math (`infra/meow-math`) | Built earlier, **not deployed**. The live stack is still the old parent-email version. |
 | Meow Math app on GitHub Pages | Still the old email sign-in. |
 
 **Possible earlier attempt:** Bradley's PC has a loose copy at `C:\dev\meow-math` (not a git clone) with a `cdk.out` from Dec 4, so a synth or deploy of the animal-name stack may already have happened. `cdk diff` will show what AWS actually has. That copy is identical to this repo except the throttle-key fix, which is now in the repo (commit after `1224227`). Use the repo copy from here on.
@@ -29,7 +29,7 @@ Flock Quest needs the animal-name backend, so deploying it is the same job as th
 - Run `cdk diff` and show Bradley the summary. **Wait for his OK before `cdk deploy`.** Wait again before `kid:migrate -- --yes`.
 - Ask questions with the multiple-choice question tool, not plain text.
 - Never put credentials in the repo. The PIN secret `meow-math/pin-pepper` must never be deleted or rotated.
-- AWS account `209211309990`, region `us-west-2`. Use Bradley's normal AWS profile.
+- Region `us-west-2`, in the account Bradley's normal AWS profile points to (confirm with `aws sts get-caller-identity` before any deploy).
 
 ## 2. Read first
 
@@ -59,7 +59,7 @@ Then, immediately:
    cd ../.. && python3 _tools/publish_lab.py --html _src/math-grade2/build/index.html --dest math/grade2 --class Math --app-name "Meow Math" --subtitle "2nd grade" --description "Meow Math" --color "#F48FB1" --label MM
    ```
    Reuse the exact values in `labs.json` / the manifest if they differ. Commit with attribution lines, `git fetch origin main`, rebase, `git push origin main`.
-6. **Flock Quest needs no republish.** Its API URL is already in the app. The server returns the new Cognito client id at sign-in.
+6. **Republish Flock Quest with the API address.** The public build has no address (Cloud save card hidden). Put `{"apiUrl":"<stack output>","region":"us-west-2","clientId":"<app client id>"}` in `_src/flock-quest/config.json` (gitignored), then `cd _src/flock-quest && ./build.sh` and publish with the command in the root README. The server also returns the current client id at sign-in. Do not commit `config.json`.
 
 ## 4. Smoke test (with a throwaway name)
 

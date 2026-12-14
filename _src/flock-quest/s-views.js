@@ -49,7 +49,7 @@ VIEWS.me = v => {
       if (!armedR){ armedR = true; rb.textContent = 'Tap again to replace this phone’s progress'; clearTimeout(toR); toR = setTimeout(() => { armedR = false; rb.textContent = 'Restore from backup'; }, 3000); return; }
       lss(OLD_COPY_KEY, S); Object.keys(S).forEach(k => delete S[k]); Object.assign(S, {m:{}, tab:'me', xp:0, best:0, bossRuns:0, hs:{}, chk:{}, subject:'math'}, o, {tab:'me'}); initFlock(); dailyCheck(); save(); setMode(MODES[S.mode] ? S.mode : 'c'); applySubject(); drawRing(); toast('Progress restored'); v.replaceChildren(); VIEWS.me(v);
     }},'Restore from backup'); rb.dataset.act = 'restore';
-    v.append(h('div',{class:'lbl'},'Backup'), h('div',{class:'card pad col'}, h('div',{class:'hint'},'No account? Progress lives on this phone only. Save a backup code before deleting the app, then paste it back later.'), mk2, out, inp, rb, note)); }
+    v.append(h('div',{class:'lbl'},'Backup'), h('div',{class:'card pad col'}, h('div',{class:'hint'},(CLOUD_ON ? 'No account? ' : '') + 'Progress lives on this phone only. Save a backup code before deleting the app, then paste it back later.'), mk2, out, inp, rb, note)); }
   v.append(rs);
 };
 

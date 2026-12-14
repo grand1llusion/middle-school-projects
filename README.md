@@ -29,22 +29,15 @@ Then commit and push to `main`. Pages redeploys in about a minute.
 
 ## Meow Math cloud (AWS backend)
 
-The backend lives in `infra/meow-math/` and is deployed with AWS CDK to account `209211309990 us-west-2`.
-
-| Resource | Name / ID |
-| --- | --- |
-| API Gateway HTTP API | `https://ye4s7c5kf8.execute-api.us-west-2.amazonaws.com` |
-| Cognito User Pool | `us-west-2_LuiGQus4J` |
-| Cognito App Client | `4tuo3rkbgh9rh0da2qtmeck9bc` |
-| DynamoDB table | `MeowMath` (PAY_PER_REQUEST, PITR, TTL `expiresAt`) |
-| Budget alarm | Email to `bradley.papke@gmail.com` at $5/mo (80% threshold) |
+The backend lives in `infra/meow-math/` and is deployed with AWS CDK to your own AWS account. It creates an HTTP API, a Cognito user pool and a DynamoDB table (`MeowMath`, pay per request, point-in-time recovery, TTL `expiresAt`) and a small budget alarm. After `cdk deploy`, the stack outputs give the API URL, user pool id and app client id. Keep those in the private `config.json` files described under "Run your own" and do not commit them.
 
 **To redeploy after changes:**
 ```bash
 cd infra/meow-math
-NODE_PATH="C:/Users/bradl/AppData/Local/Temp/meow-deps/node_modules" cdk deploy
+npm ci && npm run typecheck && npx vitest run lambda/tests
+npx cdk diff      # read it first
+npx cdk deploy
 ```
-(Requires `tsx` and `esbuild` to be installed globally: `npm install -g tsx esbuild`. The project `node_modules` only has CDK core packages due to Google Drive npm constraints.)
 
 **Cloud is opt-in.** The app works fully offline without an account. Parents sign up, choose a display name for each child, then invite friends with a 6-character code. All data syncs on the next PUT; merge rules are in `lambda/shared/merge.ts`.
 
@@ -55,9 +48,26 @@ NODE_PATH="C:/Users/bradl/AppData/Local/Temp/meow-deps/node_modules" cdk deploy
 Flock Quest signs in with the same animal name + 4-digit PIN as Meow Math and keeps one private save slot per kid in the same table (`PL#<playerId>` / `APP#flock-quest`). The phone still saves first; the cloud copy catches up (4 s after a change, on reopening the app, and when the phone comes back online). If two devices disagree, the copy with more XP wins, and the copy that was replaced can be brought back once from the Progress tab.
 
 - Code: `_src/flock-quest/s-acct.js` (sign-in screens and sync), `infra/meow-math/lambda/handlers/apps.ts` (the save slot), tests in `_src/flock-quest/tests/account.js` and `infra/meow-math/lambda/tests/apps.test.ts`.
-- It starts working once the backend update is deployed (same runbook as the Meow Math animal-name sign-in: `_src/math-grade2/USERNAME-HANDOFF.md` section 12). Until then the Progress tab says accounts are not switched on yet and everything keeps saving on the phone.
+- The Cloud save card only appears in builds that have an API address (see "Run your own"). The version published here has none, so it is phone-only and uses backup codes. Once a backend is deployed (runbook: `_src/math-grade2/USERNAME-HANDOFF.md` section 12), build with the address to switch accounts on.
 - To let another app use a save slot, add its id to `APP_IDS` in `apps.ts` and redeploy.
 - A forgotten PIN is reset with `npm run kid:reset-pin -- <Name> --yes` (see `infra/meow-math/README.md`).
+
+## Run your own
+
+Everything here works with no server. The labs on GitHub Pages save progress on the phone and offer backup codes, so you can copy a lab, change the content and publish it with nothing else.
+
+**Offline only (default):** `cd _src/flock-quest && ./build.sh`, then publish with `_tools/publish_lab.py` as above. The Cloud save card is hidden because no API address is set.
+
+**With accounts (optional):** deploy `infra/meow-math` to your own AWS account (see above), then give the build your stack's values, either as `_src/flock-quest/config.json` (gitignored; copy `config.example.json`) or as environment variables:
+
+```bash
+cd _src/flock-quest
+FQ_API=https://<your-api-id>.execute-api.<region>.amazonaws.com FQ_CLIENT=<app-client-id> ./build.sh
+```
+
+`config.json` and anything with your account details stay out of git. Meow Math reads its own `_src/math-grade2/config.json` the same way.
+
+**Adding a weekly module:** copy an existing module's files (for example `s-mpuz.js`, `s-wk.js`), add them to `PARTS` in `build.sh`, rebuild, run `tests/`, then publish. Worksheets and homework you build from belong in a private place, not in this repo.
 
 ## Use it on an iPhone
 

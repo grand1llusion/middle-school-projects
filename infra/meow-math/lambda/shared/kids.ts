@@ -70,8 +70,8 @@ export async function createKid(k: NewKid): Promise<{ sub: string; playerId: str
     await ddb.send(new PutCommand({ TableName: TABLE, Item: { pk: `P#${sub}`, sk: 'PROFILE', createdAt: now } }));
     await ddb.send(new UpdateCommand({
       TableName: TABLE, Key: nameKey(name),
-      UpdateExpression: 'SET #s = :a, sub = :sub, playerId = :pid',
-      ExpressionAttributeNames: { '#s': 'status' },
+      UpdateExpression: 'SET #s = :a, #sub = :sub, playerId = :pid',
+      ExpressionAttributeNames: { '#s': 'status', '#sub': 'sub' },
       ExpressionAttributeValues: { ':a': 'active', ':sub': sub, ':pid': pid },
     }));
     return { sub, playerId: pid };

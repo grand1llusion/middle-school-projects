@@ -166,6 +166,8 @@ export class MeowMathStack extends cdk.Stack {
     // Default throttle on the auto-deployed $default stage
     const cfnStage = api.defaultStage?.node.defaultChild as apigw.CfnStage;
     if (cfnStage) {
+      // Stage routeSettings 404 if the routes do not exist yet, so create the routes first.
+      api.node.findAll().filter((c) => c instanceof apigw.HttpRoute).forEach((r) => cfnStage.node.addDependency(r));
       cfnStage.defaultRouteSettings = {
         throttlingBurstLimit: 20,
         throttlingRateLimit: 10,

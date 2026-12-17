@@ -1,7 +1,7 @@
 /* ---------- THE FLOCK: herd, endless meadow, rescue missions, daily care, subjects ---------- */
 const SUBJECTS = [
   {id:'math', e:'🧮', n:'Adv Math 7', sub:'Fully built · 23 skills', built:true, units:null},
-  {id:'ela', e:'📚', n:'Adv Language Arts 6', sub:'Shell ready', units:[['Reading','Main idea · Evidence · Vocabulary in context'],['Writing','Claims · Narrative · Revising'],['Language','Grammar · Punctuation · Word roots']], boss:'The Run-On Ram'},
+  {id:'ela', e:'📚', n:'Adv Language Arts 6', sub:'Writing Studio · paragraph checker', units:[['Reading','Main idea · Evidence · Vocabulary in context'],['Writing','Claims · Narrative · Revising'],['Language','Grammar · Punctuation · Word roots']], boss:'The Run-On Ram'},
   {id:'sci', e:'🔬', n:'Adv Science 6', sub:'Week 7 · Energy · 5 skills', built:true, units:[['Investigate','Questions · Variables · Data'],['Explain','Models · Evidence · Cause and effect'],['Apply','Real-world problems · Vocabulary']], boss:'Professor Billy Bunsen'},
   {id:'hist', e:'🗺️', n:'Adv Western Hemisphere 6', sub:'Shell ready', units:[['Places','Maps · Regions · Geography'],['People','Cultures · Events · Timelines'],['Ideas','Sources · Cause and effect · Debates']], boss:'The Map Marauder'},
   {id:'fr', e:'🧭', n:'Future Ready 6', sub:'Shell ready', units:[['Know yourself','Strengths · Goals · Habits'],['Explore','Careers · Money basics · Tech'],['Plan','Choices · Teamwork · Projects']], boss:'The Procrastinator'},
@@ -9,8 +9,8 @@ const SUBJECTS = [
   {id:'wl', e:'🌎', n:'World Languages & Cultures', sub:'Shell ready', units:[['Words','Vocabulary · Phrases · Pronunciation'],['Grammar','Patterns · Questions · Tenses'],['Culture','Places · Traditions · Conversation']], boss:'Babble Billy'}
 ];
 const subjOf = id => SUBJECTS.find(s => s.id === id) || SUBJECTS[0];
-const SUBJ_SHELL = tab => !subjOf(S.subject).built && subjOf(S.subject).id !== 'math' && ['learn','guide','boss','games','puzzles'].includes(tab);
-const kickText = () => { const id = S.subject || 'math'; return id === 'math' ? testLine() : subjOf(id).built ? LAB.kick : `<b>${subjOf(id).n}</b> · shell`; };
+const SUBJ_SHELL = tab => !subjOf(S.subject).built && subjOf(S.subject).id !== 'math' && !(S.subject === 'ela' && tab === 'learn') && ['learn','guide','boss','games','puzzles'].includes(tab);
+const kickText = () => { const id = S.subject || 'math'; return id === 'math' ? testLine() : subjOf(id).built ? LAB.kick : id === 'ela' ? '<b>Writing Studio</b> · paragraphs' : `<b>${subjOf(id).n}</b> · shell`; };
 
 /* ---- state ---- */
 const pad2 = n => String(n).padStart(2, '0');
@@ -88,7 +88,7 @@ function subjectSheet(){
 }
 function applySubject(){
   const s = subjOf(S.subject);
-  if (s.id === 'sci' && MODE !== 'e') setMode('e'); else if (s.id === 'math' && MODE === 'e') setMode(MODES[S.modeMath] ? S.modeMath : 'c'); $('#subj').innerHTML = `${s.e} ${s.n} <i>▾</i>`; $('#modebar').hidden = s.id !== 'math'; drawRing();
+  if (s.id === 'sci' && MODE !== 'e') setMode('e'); else if (s.id === 'math' && MODE === 'e') setMode(MODES[S.modeMath] ? S.modeMath : 'c'); $('#subj').innerHTML = `${s.e} ${s.n} <i>▾</i>`; $('#modebar').hidden = s.id !== 'math'; const lb = document.querySelector('#nav button[data-t="learn"]'); if (lb && lb.lastChild) lb.lastChild.textContent = s.id === 'ela' ? 'Write' : 'Learn'; drawRing();
 }
 
 /* ---- subject shell: same structure, waiting for the class files ---- */

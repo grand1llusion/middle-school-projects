@@ -99,7 +99,7 @@ function go(tab){
   if (cleanup){ cleanup(); cleanup = null; }
   S.tab = tab; save();
   document.querySelectorAll('#nav button').forEach(b => { const on = b.dataset.t === tab; b.classList.toggle('on', on); on ? b.setAttribute('aria-current','page') : b.removeAttribute('aria-current'); });
-  const v = $('#view'); v.replaceChildren(); if (SUBJ_SHELL(tab)) VIEWS.shell(v, tab); else VIEWS[tab](v);
+  const v = $('#view'); v.replaceChildren(); if (SUBJ_SHELL(tab)) VIEWS.shell(v, tab); else if (tab === 'learn' && S.subject === 'ela') VIEWS.write(v); else VIEWS[tab](v);
   window.scrollTo(0,0);
 }
 function buildNav(){

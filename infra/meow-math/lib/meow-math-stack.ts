@@ -96,7 +96,7 @@ export class MeowMathStack extends cdk.Stack {
       entry: path.join(__dirname, '..', 'lambda', 'index.ts'),
       handler: 'handler',
       memorySize: 256,
-      timeout: cdk.Duration.seconds(10),
+      timeout: cdk.Duration.seconds(15),
       bundling: {
         minify: true,
         sourceMap: false,
@@ -109,6 +109,7 @@ export class MeowMathStack extends cdk.Stack {
         USER_POOL_CLIENT_ID: userPoolClient.userPoolClientId,
         PEPPER_SECRET_ID: pepper.secretName,
         REGION: this.region,
+        COACH_MODEL_ID: this.node.tryGetContext('coachModelId') ?? '',
       },
       logGroup,
     });
@@ -122,6 +123,11 @@ export class MeowMathStack extends cdk.Stack {
       resources: [userPool.userPoolArn],
     }));
     pepper.grantRead(fn);
+    // Writing coach: one small model, read-only invoke. The account must switch the model on in Bedrock model access.
+    fn.addToRolePolicy(new iam.PolicyStatement({
+      actions: ['bedrock:InvokeModel'],
+      resources: ['arn:aws:bedrock:*::foundation-model/anthropic.claude-haiku-*', `arn:aws:bedrock:*:${this.account}:inference-profile/*anthropic.claude-haiku-*`],
+    }));
 
     // ── HTTP API ───────────────────────────────────────────────────────────────
     const integration = new HttpLambdaIntegration('Lambda', fn);
@@ -156,6 +162,7 @@ export class MeowMathStack extends cdk.Stack {
     api.addRoutes({ path: '/v1/players',                                methods: [apigw.HttpMethod.GET],             ...priv });
     api.addRoutes({ path: '/v1/players/{playerId}/progress',            methods: [apigw.HttpMethod.GET, apigw.HttpMethod.PUT], ...priv });
     api.addRoutes({ path: '/v1/players/{playerId}/apps/{appId}',        methods: [apigw.HttpMethod.GET, apigw.HttpMethod.PUT], ...priv });
+    api.addRoutes({ path: '/v1/players/{playerId}/coach',               methods: [apigw.HttpMethod.POST],            ...priv });
     api.addRoutes({ path: '/v1/players/{playerId}/clubs',               methods: [apigw.HttpMethod.GET],             ...priv });
     api.addRoutes({ path: '/v1/clubs',                                  methods: [apigw.HttpMethod.POST],            ...priv });
     api.addRoutes({ path: '/v1/clubs/join',                             methods: [apigw.HttpMethod.POST],            ...priv });
@@ -181,6 +188,7 @@ export class MeowMathStack extends cdk.Stack {
         'POST /v1/auth/claim': tight,
         'GET /v1/names/available': tight,
         'GET /v1/names/claimed': tight,
+        'POST /v1/players/{playerId}/coach': tight,
       };
     }
 

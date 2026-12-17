@@ -52,6 +52,15 @@ Flock Quest signs in with the same animal name + 4-digit PIN as Meow Math and ke
 - To let another app use a save slot, add its id to `APP_IDS` in `apps.ts` and redeploy.
 - A forgotten PIN is reset with `npm run kid:reset-pin -- <Name> --yes` (see `infra/meow-math/README.md`).
 
+## Flock Quest Writing Studio (ELA)
+
+Choose the Adv Language Arts class and the first tab becomes **Write**. She gets a daily prompt (opinion, explain or story), writes one paragraph, and taps **Check my paragraph**. A rule-based checker on the phone awards badges for: hook, main idea, details, transitions, a FANBOYS compound sentence, an ending, length, grammar and mechanics (apostrophes, capitals, comma splices, missing commas, run-ons), sentence variety and power words. It works offline and gives the same answer every time. Stars earn XP (a daily limit stops farming), and drafts stay on the phone.
+
+An optional **writing coach** (a very small AI model, only for signed-in kids, 8 checks a day) adds kind, specific tips on things rules cannot judge. It never rewrites the paragraph, and the text is not stored. It needs the backend deployed with the Bedrock model switched on (see `infra/meow-math/README.md`, "Writing coach").
+
+- Code: `_src/flock-quest/s-write.js`, `infra/meow-math/lambda/handlers/coach.ts`. Tests: `_src/flock-quest/tests/write.js`, `tests/phone-write.js`, `infra/meow-math/lambda/tests/coach.test.ts`.
+- Add prompts in `WR_PROMPTS` in `s-write.js`. The checklist is a standard 7th-grade paragraph; adjust the lists at the top of that file to match a teacher's rubric.
+
 ## Run your own
 
 Everything here works with no server. The labs on GitHub Pages save progress on the phone and offer backup codes, so you can copy a lab, change the content and publish it with nothing else.

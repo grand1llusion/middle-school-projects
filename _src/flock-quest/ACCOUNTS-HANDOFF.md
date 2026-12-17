@@ -61,6 +61,8 @@ Then, immediately:
    Reuse the exact values in `labs.json` / the manifest if they differ. Commit with attribution lines, `git fetch origin main`, rebase, `git push origin main`.
 6. **Republish Flock Quest with the API address.** The public build has no address (Cloud save card hidden). Put `{"apiUrl":"<stack output>","region":"us-west-2","clientId":"<app client id>"}` in `_src/flock-quest/config.json` (gitignored), then `cd _src/flock-quest && ./build.sh` and publish with the command in the root README. The server also returns the current client id at sign-in. Do not commit `config.json`.
 
+7. **Writing coach (new, same deploy).** The Writing Studio's optional coach calls `POST /v1/players/{playerId}/coach`, which uses Amazon Bedrock. Before testing it: in the AWS console, Bedrock, Model access, enable the Claude Haiku model (submit the use-case form if asked). `cdk diff` will show the new route and an IAM `bedrock:InvokeModel` statement; read them to Bradley. Smoke test: sign in with a throwaway name, open the Write tab, write a paragraph, tap Ask the coach. Cost is roughly $1 a month at most (see `infra/meow-math/README.md`, "Writing coach").
+
 ## 4. Smoke test (with a throwaway name)
 
 1. `GET /v1/names/available` returns 5 names.

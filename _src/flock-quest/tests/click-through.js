@@ -219,7 +219,7 @@ click(modeBtn('c')); click(nav(0)); { const pins = q$('.pin'); ok(pins.length ==
 /* a failed mission */
 T.S.m[2] = 20; click(nav(0)); delete T.S.fl.rescued[2]; click(q$('.pin')[1]); click(btn('Start the rescue')); { const sc = play(w.__last, false, 'mission wrong'); ok(/blocked the way/.test(d.querySelector('#view').textContent), 'mission fail shown ' + sc); ok(!T.S.fl.rescued[2], 'no rescue on fail'); }
 /* subject shells */
-click(d.querySelector('#subj')); ok(!d.querySelector('#sheet').hidden, 'subject sheet'); click(btnS('📚')); ok(d.querySelector('#modebar').hidden, 'modebar hidden'); click(nav(0)); ok(/Coming soon/.test(d.querySelector('#view').textContent), 'shell learn'); click(nav(2)); ok(/Run-On Ram/.test(d.querySelector('#view').textContent), 'shell boss'); click(nav(3)); ok(q$('.sheep').length > 0, 'meadow in any subject'); click(nav(1)); click(nav(4));
+click(d.querySelector('#subj')); ok(!d.querySelector('#sheet').hidden, 'subject sheet'); click(btnS('📚')); ok(d.querySelector('#modebar').hidden, 'modebar hidden'); click(nav(0)); ok(d.querySelector('.wr-box') && !/Coming soon/.test(d.querySelector('#view').textContent), 'ELA learn tab is the Writing Studio'); click(nav(2)); ok(/Run-On Ram/.test(d.querySelector('#view').textContent), 'shell boss'); click(nav(3)); ok(q$('.sheep').length > 0, 'meadow in any subject'); click(nav(1)); click(nav(4));
 textBad('shell'); click(d.querySelector('#subj')); click(btnS('🧮')); ok(!d.querySelector('#modebar').hidden, 'back to math');
 /* daily care: a new day */
 T.S.fl.day = '2000-01-01'; const hayB = T.S.fl.hay; T.__dc(); ok(T.S.fl.hay > hayB || T.S.fl.hay === 30, 'new day gives hay');

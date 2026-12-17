@@ -5,6 +5,7 @@ import { namesAvailable, namesClaimed, claim, login } from './handlers/auth';
 import { getProgress, putProgress } from './handlers/progress';
 import { createClub, joinClub, removeMember, listPlayerClubs, getLeaderboard } from './handlers/clubs';
 import { getApp, putApp } from './handlers/apps';
+import { coach } from './handlers/coach';
 import { deleteAccount } from './handlers/account';
 import { err } from './shared/response';
 
@@ -21,6 +22,7 @@ const routes: Record<string, Handler> = {
   'PUT /v1/players/{playerId}/progress':                putProgress,
   'GET /v1/players/{playerId}/apps/{appId}':            getApp,
   'PUT /v1/players/{playerId}/apps/{appId}':            putApp,
+  'POST /v1/players/{playerId}/coach':                  coach,
   'GET /v1/players/{playerId}/clubs':                   listPlayerClubs,
   'POST /v1/clubs':                                     createClub,
   'POST /v1/clubs/join':                                joinClub,
